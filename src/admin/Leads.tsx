@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, request, type Lead, type LeadStatus } from "./api";
 import { Button, ConfirmDialog, Notice } from "./ui";
+import { copyDeadline, dataRequestDeadline, formatDayBR } from "../shared/prazos";
 
 const STATUS_LABEL: Record<LeadStatus, string> = { new: "Novo", in_progress: "Em andamento", answered: "Respondido", archived: "Arquivado" };
 const STATUSES = Object.keys(STATUS_LABEL) as LeadStatus[];
@@ -44,6 +45,14 @@ export default function Leads() {
   const setStatus = (lead: Lead, status: LeadStatus) => {
     setMessage(null);
     request("POST", `/leads/${lead.id}/status`, { status }).then(() => load()).catch(fail);
+  };
+  const markCopyDeleted = (lead: Lead) => {
+    setMessage(null);
+    request("POST", `/leads/${lead.id}/copy-deleted`, {}).then(() => load()).catch(fail);
+  };
+  const setDataRequest = (lead: Lead, on: boolean) => {
+    setMessage(null);
+    request("POST", `/leads/${lead.id}/data-request`, { on }).then(() => load()).catch(fail);
   };
   const confirmDelete = async () => {
     if (!toDelete) return;
@@ -106,6 +115,40 @@ export default function Leads() {
                 {lead.whatsapp && (wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline underline-offset-2">WhatsApp {lead.whatsapp}<span className="sr-only"> (abre em nova aba)</span></a> : <span className="text-ink-soft">WhatsApp {lead.whatsapp}</span>)}
               </p>
               <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">{lead.message}</p>
+              {/* Compromissos da Política: o servidor avisa no Telegram 1 semana antes de cada prazo (server/reminders.ts). */}
+              <div className="mt-4 grid gap-4 border-t border-line pt-4 text-sm sm:grid-cols-2">
+                <div>
+                  <p className="font-semibold">Cópia no Telegram</p>
+                  {lead.telegramCopyDeletedAt ? (
+                    <p className="mt-1 text-ink-soft">Apagada em {formatDayBR(lead.telegramCopyDeletedAt)}.</p>
+                  ) : (
+                    <>
+                      <p className="mt-1 text-ink-soft">Apagar até {formatDayBR(copyDeadline(lead.createdAt))}. No Telegram, procure por &quot;Contato #{lead.id}&quot;. O site avisa 7 dias antes.</p>
+                      <Button className="mt-2" onClick={() => markCopyDeleted(lead)}>Já apaguei</Button>
+                    </>
+                  )}
+                </div>
+                <div>
+                  <p className="font-semibold">Pedido de dados</p>
+                  {lead.dataRequestAt ? (
+                    <>
+                      <p className="mt-1 text-ink-soft">
+                        {lead.status === "answered" || lead.status === "archived"
+                          ? "Respondido."
+                          : Date.now() > dataRequestDeadline(lead.createdAt)
+                            ? `Prazo vencido em ${formatDayBR(dataRequestDeadline(lead.createdAt))}. Responda e mude o status para Respondido.`
+                            : `Responder até ${formatDayBR(dataRequestDeadline(lead.createdAt))} e mudar o status para Respondido. O site avisa no 8º dia.`}
+                      </p>
+                      <Button className="mt-2" onClick={() => setDataRequest(lead, false)}>Não é pedido de dados</Button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="mt-1 text-ink-soft">Se a pessoa pediu acesso, correção ou exclusão dos próprios dados, marque para contar o prazo de 15 dias.</p>
+                      <Button className="mt-2" onClick={() => setDataRequest(lead, true)}>Marcar como pedido de dados</Button>
+                    </>
+                  )}
+                </div>
+              </div>
               <div className="mt-3 flex justify-end"><Button variant="ghost" className="text-[#fda29b]" onClick={() => setToDelete(lead)}>Excluir</Button></div>
             </article>
           );

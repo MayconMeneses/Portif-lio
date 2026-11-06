@@ -40,9 +40,14 @@ export function createNotifier(config: Pick<Config, "telegramBotToken" | "telegr
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ chat_id: config.telegramChatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
       });
-      if (!response.ok) return { sent: false, reason: `http-${response.status}` };
+      // Registra só o MOTIVO (nunca o texto, que pode ter dado pessoal, nem o token): sem isto, um token revogado falha em silêncio.
+      if (!response.ok) {
+        console.warn(`[telegram] envio recusado: http-${response.status}`);
+        return { sent: false, reason: `http-${response.status}` };
+      }
       return { sent: true };
     } catch {
+      console.warn("[telegram] envio falhou: network");
       return { sent: false, reason: "network" };
     }
   };

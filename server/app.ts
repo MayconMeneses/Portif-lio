@@ -236,6 +236,26 @@ export function createApp(deps: Deps): { app: Express; repo: ReturnType<typeof c
     res.json({ ok: true });
   });
 
+  // Compromissos da Política (os lembretes saem de server/reminders.ts): "já apaguei a cópia no Telegram" e "pedido de dados".
+  admin.post("/leads/:id/copy-deleted", (req, res) => {
+    const id = parseId(req, res);
+    if (id === null) return;
+    if (!repo.getLead(id)) return void res.status(404).json({ error: "Contato não encontrado." });
+    repo.markCopyDeleted(id);
+    repo.audit({ actor: actor(res), action: "site_lead.copy_deleted", entityType: "site_lead", entityId: id });
+    res.json({ ok: true });
+  });
+  admin.post("/leads/:id/data-request", (req, res) => {
+    const id = parseId(req, res);
+    if (id === null) return;
+    const body = z.object({ on: z.boolean() }).safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: "Informe se o contato é um pedido de dados." });
+    if (!repo.getLead(id)) return void res.status(404).json({ error: "Contato não encontrado." });
+    repo.setDataRequest(id, body.data.on);
+    repo.audit({ actor: actor(res), action: body.data.on ? "site_lead.data_request_marked" : "site_lead.data_request_cleared", entityType: "site_lead", entityId: id });
+    res.json({ ok: true });
+  });
+
   // Visualizações: totais por dia e por página nos últimos N dias (7, 30, 90 ou 365). Agregado, sem dado pessoal.
   admin.get("/stats", (req, res) => {
     const days = z.coerce.number().int().refine(n => [7, 30, 90, 365].includes(n)).safeParse(req.query.days ?? 30);
