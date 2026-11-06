@@ -1,0 +1,41 @@
+# Serviço do site MM System Creator. Roda SEPARADO do Painel Master e do sistema do restaurante:
+# container, banco (SQLite) e volume próprios. O Caddy da VPS envia /marca para 127.0.0.1:4414 (ver docs/CADDY-SITE.md).
+name: mm-site
+
+services:
+  site:
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
+        # O MESMO prefixo vale no build e na execução: "/marca" (padrão) ou "/" na raiz do domínio (www.mmsystem.tech).
+        SITE_BASE: ${SITE_BASE:-/marca}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4414
+      TRUST_PROXY: "true"
+      SITE_DATA_DIR: /data
+      SITE_BASE: ${SITE_BASE:-/marca}
+      # Origem usada nas canônicas e no compartilhamento (https://host, sem caminho). OBRIGATÓRIA quando SITE_BASE=/ (sem ela o serviço não sobe).
+      SITE_ORIGIN: ${SITE_ORIGIN:-}
+      # Indexação por buscadores: desligada por padrão (noindex e robots bloqueando tudo). Só "true" liga; decisão do dono (portão 6B).
+      SITE_INDEXABLE: ${SITE_INDEXABLE:-false}
+      # Aviso de novo contato (opcional; em branco = só registra no log). Pode ser o mesmo bot do Master, é escolha do dono.
+      SITE_TELEGRAM_BOT_TOKEN: ${SITE_TELEGRAM_BOT_TOKEN:-}
+      SITE_TELEGRAM_CHAT_ID: ${SITE_TELEGRAM_CHAT_ID:-}
+    ports:
+      - "127.0.0.1:${SITE_PORT:-4414}:4414"
+    volumes:
+      # Banco (site.db), imagens (media/) e backups (backups/). Sem este volume, tudo some no próximo rebuild.
+      - site_data:/data
+    mem_limit: ${SITE_MEM_LIMIT:-512m}
+    cpus: ${SITE_CPU_LIMIT:-0.5}
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  site_data:
