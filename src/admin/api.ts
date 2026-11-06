@@ -23,7 +23,11 @@ export async function request<T>(method: "GET" | "POST" | "PUT" | "DELETE", path
   return data as T;
 }
 
-export type Lead = { id: number; name: string; email: string; whatsapp: string | null; message: string; status: LeadStatus; createdAt: number };
+export type Lead = {
+  id: number; name: string; email: string; whatsapp: string | null; message: string; status: LeadStatus; createdAt: number;
+  /** Compromissos da Política: quando a cópia no Telegram foi marcada como apagada e quando o contato foi marcado como pedido de dados (ms, ou null). */
+  telegramCopyDeletedAt: number | null; dataRequestAt: number | null;
+};
 export type LeadStatus = "new" | "in_progress" | "answered" | "archived";
 export type Kind = "system" | "project";
 export type Stage = "no_ar" | "finalizado" | "em_desenvolvimento" | "experimental";

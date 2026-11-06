@@ -80,13 +80,16 @@ describe("backup completo (banco + imagens)", () => {
 });
 
 describe("caminho de atualização", () => {
-  it("um banco que já estava na 0002 recebe a 0003 e a 0004 sem perder dados (como o serviço em uso do dono)", () => {
+  it("um banco que já estava na 0002 recebe a 0003, a 0004 e a 0005 sem perder dados (como o serviço em uso do dono)", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mig-upg-"));
     for (const name of ["0001_init.sql", "0002_site_media.sql"]) fs.copyFileSync(path.resolve(import.meta.dirname, "migrations", name), path.join(dir, name));
     const db = openDb(":memory:");
     expect(migrate(db, dir)).toEqual(["0001_init", "0002_site_media"]);
     db.prepare("INSERT INTO site_leads (name, email, message, created_at, updated_at) VALUES ('Ana', 'ana@x.com', 'mensagem de teste', 1, 1)").run();
-    expect(migrate(db)).toEqual(["0003_site_settings", "0004_site_pageviews"]);
+    expect(migrate(db)).toEqual(["0003_site_settings", "0004_site_pageviews", "0005_site_lembretes"]);
+    const cols = (db.prepare("PRAGMA table_info(site_leads)").all() as Array<{ name: string }>).map(c => c.name);
+    for (const col of ["telegram_copy_deleted_at", "reminder_copy_sent_at", "data_request_at", "reminder_request_sent_at"]) expect(cols).toContain(col);
+    expect((db.prepare("SELECT telegram_copy_deleted_at AS a, data_request_at AS b FROM site_leads").get() as { a: unknown; b: unknown })).toEqual({ a: null, b: null }); // o contato antigo ganhou as colunas, vazias
     expect((db.prepare("SELECT COUNT(*) AS n FROM site_leads").get() as { n: number }).n).toBe(1);
     expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'site_settings'").get()).toBeDefined();
     expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'site_pageviews'").get()).toBeDefined();

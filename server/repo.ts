@@ -2,6 +2,7 @@ import type { Db } from "./db.js";
 import { transaction } from "./db.js";
 import { SITE_PROJECTS_SEED, type SiteProjectKind, type SiteProjectStage } from "./seedData.js";
 import { DEFAULT_THEME, failedChecks, parseTheme, type Theme } from "../src/shared/theme.js";
+import { DATA_REQUEST_DAYS, DAY_MS, REMINDER_BEFORE_DAYS } from "../src/shared/prazos.js";
 
 export type ProjectStatus = "draft" | "published";
 export type LeadStatus = "new" | "in_progress" | "answered" | "archived";
@@ -205,8 +206,16 @@ export function createRepo(db: Db, now: () => number = Date.now) {
   const resetTheme = () => void db.prepare("DELETE FROM site_settings WHERE key = ?").run(THEME_KEY);
 
   /* ===== Contatos ===== */
-  type Lead = { id: number; name: string; email: string; whatsapp: string | null; message: string; status: LeadStatus; createdAt: number; updatedAt: number };
-  const toLead = (row: Row): Lead => ({ id: row.id as number, name: row.name as string, email: row.email as string, whatsapp: (row.whatsapp as string | null) ?? null, message: row.message as string, status: row.status as LeadStatus, createdAt: row.created_at as number, updatedAt: row.updated_at as number });
+  type Lead = {
+    id: number; name: string; email: string; whatsapp: string | null; message: string; status: LeadStatus; createdAt: number; updatedAt: number;
+    /** Datas (ms) dos compromissos da Política: cópia no Telegram apagada, pedido de dados marcado e os lembretes já enviados. */
+    telegramCopyDeletedAt: number | null; dataRequestAt: number | null; reminderCopySentAt: number | null; reminderRequestSentAt: number | null;
+  };
+  const optNumber = (value: unknown): number | null => (value === null || value === undefined ? null : Number(value));
+  const toLead = (row: Row): Lead => ({
+    id: row.id as number, name: row.name as string, email: row.email as string, whatsapp: (row.whatsapp as string | null) ?? null, message: row.message as string, status: row.status as LeadStatus, createdAt: row.created_at as number, updatedAt: row.updated_at as number,
+    telegramCopyDeletedAt: optNumber(row.telegram_copy_deleted_at), dataRequestAt: optNumber(row.data_request_at), reminderCopySentAt: optNumber(row.reminder_copy_sent_at), reminderRequestSentAt: optNumber(row.reminder_request_sent_at),
+  });
 
   /** Grava um contato. `created: false` quando é reenvio idêntico recente (nada é gravado). */
   const createLead = (input: { name: string; email: string; whatsapp?: string | null; message: string }, at = now()): { created: true; lead: Lead } | { created: false } => {
@@ -237,6 +246,41 @@ export function createRepo(db: Db, now: () => number = Date.now) {
   /** Apaga os contatos com mais de 12 meses. Devolve quantos (nunca o conteúdo). */
   const purgeExpiredLeads = (at = now()): number => Number(db.prepare("DELETE FROM site_leads WHERE created_at < ?").run(at - LEAD_RETENTION_MS).changes);
 
+  /* ===== Lembretes dos compromissos da Política (só datas e números; nunca o conteúdo do contato) ===== */
+  /** O dono marcou "já apaguei" a cópia do contato no Telegram. Marcar de novo não muda a primeira data. */
+  const markCopyDeleted = (id: number, at = now()) =>
+    void db.prepare("UPDATE site_leads SET telegram_copy_deleted_at = COALESCE(telegram_copy_deleted_at, ?), updated_at = ? WHERE id = ?").run(at, at, id);
+  /** Marca (ou desmarca, se foi engano) o contato como pedido de dados. Desmarcar também zera o lembrete já enviado. */
+  const setDataRequest = (id: number, on: boolean, at = now()) => {
+    if (on) db.prepare("UPDATE site_leads SET data_request_at = COALESCE(data_request_at, ?), updated_at = ? WHERE id = ?").run(at, at, id);
+    else db.prepare("UPDATE site_leads SET data_request_at = NULL, reminder_request_sent_at = NULL, updated_at = ? WHERE id = ?").run(at, id);
+  };
+  /**
+   * Contatos que já entraram na semana final dos 12 meses (a cópia no Telegram vence em 7 dias ou menos), ainda sem a
+   * cópia marcada como apagada e sem lembrete enviado. Os que já passaram dos 12 meses ficam de fora: saem no expurgo.
+   */
+  const dueCopyReminders = (at = now()): Lead[] =>
+    (db.prepare(
+      "SELECT * FROM site_leads WHERE telegram_copy_deleted_at IS NULL AND reminder_copy_sent_at IS NULL AND created_at + ? <= ? AND created_at + ? > ? ORDER BY id",
+    ).all(LEAD_RETENTION_MS - REMINDER_BEFORE_DAYS * DAY_MS, at, LEAD_RETENTION_MS, at) as Row[]).map(toLead);
+  /**
+   * Pedidos de dados marcados que chegaram ao dia 8 (uma semana antes dos 15 dias), ainda sem lembrete enviado e sem
+   * resposta (status Respondido ou Arquivado conta como respondido). Marcado depois do dia 8: vale na próxima rodada.
+   */
+  const dueRequestReminders = (at = now()): Lead[] =>
+    (db.prepare(
+      "SELECT * FROM site_leads WHERE data_request_at IS NOT NULL AND reminder_request_sent_at IS NULL AND status NOT IN ('answered', 'archived') AND created_at + ? <= ? ORDER BY id",
+    ).all((DATA_REQUEST_DAYS - REMINDER_BEFORE_DAYS) * DAY_MS, at) as Row[]).map(toLead);
+  /** Só depois de o Telegram ACEITAR o aviso: se o envio falhar, o contato continua pendente e a próxima rodada tenta de novo. */
+  const markReminderSent = (kind: "copy" | "request", ids: number[], at = now()) => {
+    const column = kind === "copy" ? "reminder_copy_sent_at" : "reminder_request_sent_at"; // nome fixo, nunca vem de fora
+    for (const id of ids) db.prepare(`UPDATE site_leads SET ${column} = ? WHERE id = ?`).run(at, id);
+  };
+  /** Contatos que o expurgo vai apagar agora, e se a cópia no Telegram já foi marcada como apagada (para o aviso do dia). */
+  const expiringLeads = (at = now()): Array<{ id: number; createdAt: number; copyDeleted: boolean }> =>
+    (db.prepare("SELECT id, created_at, telegram_copy_deleted_at FROM site_leads WHERE created_at < ? ORDER BY id").all(at - LEAD_RETENTION_MS) as Row[])
+      .map(row => ({ id: row.id as number, createdAt: row.created_at as number, copyDeleted: row.telegram_copy_deleted_at !== null && row.telegram_copy_deleted_at !== undefined }));
+
   /* ===== Visualizações (agregado, sem dado pessoal) ===== */
   /** Dia no fuso de Fortaleza (UTC-3, sem horário de verão): "AAAA-MM-DD". */
   const dayKey = (at: number): string => new Date(at - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -262,7 +306,7 @@ export function createRepo(db: Db, now: () => number = Date.now) {
     listAllProjects, listAllProjectsWithImages, listPublishedProjects, listPublishedForSitemap, getPublishedBySlug, getProject, createProject, updateProject, setProjectStatus, setProjectFeatured, deleteProject, moveProject, seedProjects,
     listMedia, getMedia, countMedia, addMedia, updateMediaAlt, deleteMedia, moveMedia, mediaBasesForProject,
     getTheme, saveTheme, resetTheme,
-    createLead, getLead, listLeads, countLeadsByStatus, setLeadStatus, deleteLead, purgeExpiredLeads, recordPageview, pageviewStats, purgeOldPageviews, audit,
+    createLead, getLead, listLeads, countLeadsByStatus, setLeadStatus, deleteLead, purgeExpiredLeads, markCopyDeleted, setDataRequest, dueCopyReminders, dueRequestReminders, markReminderSent, expiringLeads, recordPageview, pageviewStats, purgeOldPageviews, audit,
   };
 }
 
