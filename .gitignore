@@ -1,7 +1,7 @@
 node_modules
-dist
-dist-root
-data
+/dist
+/dist-root
+/data
 .env
 .env.*
 *.db
