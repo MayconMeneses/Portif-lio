@@ -1,0 +1,49 @@
+import type { Config } from "./config.js";
+
+export type SendOutcome = { sent: true } | { sent: false; reason: string };
+export type Notifier = (text: string) => Promise<SendOutcome>;
+
+/** `parse_mode: "HTML"` do Telegram: tudo que vem de um visitante anônimo passa por aqui antes. */
+export function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/**
+ * Aviso de novo contato pelo formulário. Conteúdo completo, por decisão do dono (2026-11-05).
+ * Todo campo é escapado: um "<a href>" digitado pelo visitante não pode virar link clicável no Telegram.
+ */
+export function buildNewLeadMessage(params: { id: number; name: string; email: string; whatsapp?: string | null; message: string }): string {
+  return [
+    "📩 <b>Novo contato pelo site</b>",
+    `Nome: <b>${escapeHtml(params.name)}</b>`,
+    `E-mail: ${escapeHtml(params.email)}`,
+    params.whatsapp?.trim() ? `WhatsApp: ${escapeHtml(params.whatsapp.trim())}` : null,
+    "",
+    escapeHtml(params.message),
+    "",
+    `Contato #${params.id}. Responda pelo e-mail ou WhatsApp acima e marque o status no painel do site.`,
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
+}
+
+/** Envio ao Telegram do dono. Em branco = desligado (só registra). Nunca lança: falha de aviso não derruba nada. */
+export function createNotifier(config: Pick<Config, "telegramBotToken" | "telegramChatId">): Notifier {
+  return async text => {
+    if (!config.telegramBotToken || !config.telegramChatId) {
+      console.log(`[telegram] (não configurado) ${text.slice(0, 80).replace(/\n/g, " ")}`);
+      return { sent: false, reason: "not-configured" };
+    }
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${config.telegramBotToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: config.telegramChatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
+      });
+      if (!response.ok) return { sent: false, reason: `http-${response.status}` };
+      return { sent: true };
+    } catch {
+      return { sent: false, reason: "network" };
+    }
+  };
+}

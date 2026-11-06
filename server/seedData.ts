@@ -1,0 +1,67 @@
+export type SiteProjectKind = "system" | "project";
+export type SiteProjectStage = "no_ar" | "finalizado" | "em_desenvolvimento" | "experimental";
+
+/**
+ * Conteúdo semeado da vitrine institucional (MM System Creator): só fatos verificados
+ * (currículo, README e site de cada projeto) e só os projetos que o dono autorizou divulgar
+ * em 2026-11-05. Clínica One e Super Jarvis ficam de fora. Sem preço, sem número de usuários,
+ * sem depoimento. Módulo puro (sem banco nem dotenv) para o teste importar sem carregar o .env.
+ */
+export type SeedProject = {
+  slug: string;
+  kind: SiteProjectKind;
+  name: string;
+  tagline: string;
+  summary: string;
+  stage: SiteProjectStage;
+  featured: boolean;
+  sortOrder: number;
+  externalUrl: string | null;
+  repoUrl: string | null;
+  technologies: string[];
+};
+
+export const SITE_PROJECTS_SEED: SeedProject[] = [
+  {
+    slug: "comandiva",
+    kind: "system",
+    name: "Comandiva",
+    tagline: "Sistema de pedidos e gestão para restaurantes",
+    summary:
+      "O cliente monta o pedido no cardápio digital, o restaurante aceita no painel e a cozinha segue a fila por ordem de chegada. Reúne gestão de produtos, pedidos, mesas com QR Code, equipe, relatórios e permissões, com cobrança por assinatura.",
+    stage: "no_ar",
+    featured: true,
+    sortOrder: 1,
+    externalUrl: "/comercial",
+    repoUrl: "https://github.com/MayconMeneses/Comandiva",
+    technologies: ["React", "TypeScript", "Node.js", "Express", "tRPC", "MySQL", "Drizzle"],
+  },
+  {
+    slug: "agropulso",
+    kind: "system",
+    name: "AgroPulso",
+    tagline: "Caderno de campo digital para produtores rurais",
+    summary:
+      "Registra propriedades, culturas, safras, atividades de campo, despesas, colheitas e vendas, mostra o resultado de cada safra e gera relatório em PDF e CSV. Funciona sem internet, com os dados no aparelho de quem usa.",
+    stage: "finalizado",
+    featured: false,
+    sortOrder: 2,
+    externalUrl: "https://agropulso.mmsystem.tech",
+    repoUrl: "https://github.com/MayconMeneses/AgroPulso",
+    technologies: ["PWA", "SQLite (WebAssembly)", "IndexedDB"],
+  },
+  {
+    slug: "dashboard-universal",
+    kind: "project",
+    name: "Dashboard Universal",
+    tagline: "Dashboards automáticos a partir dos seus dados",
+    summary:
+      "Nasceu da rotina de relatórios de endemias. Importa CSV, Excel, JSON, GeoJSON, KML e KMZ, reconhece os tipos de coluna, sinaliza problemas de qualidade e gera dashboards interativos com gráficos, mapa e relatório em PDF. Tem instalador para Windows.",
+    stage: "finalizado",
+    featured: false,
+    sortOrder: 3,
+    externalUrl: null,
+    repoUrl: "https://github.com/MayconMeneses/Dashboard",
+    technologies: ["TypeScript", "React", "Node.js", "Fastify", "SQLite", "Electron", "Chart.js", "Leaflet"],
+  },
+];

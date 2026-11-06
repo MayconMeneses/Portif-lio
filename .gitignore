@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-root
+data
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.log
+.playwright-mcp
+_gerar-temp.mjs
