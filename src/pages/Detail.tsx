@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { WithProjects } from "../components/Async";
 import { StageBadge } from "../components/ProjectCard";
 import { sectionOf } from "../lib/routes";
-import { contactRouteFor } from "../shared/contratar";
+import { contactRouteFor, salesCtaFor } from "../shared/contratar";
 import { detailDescription } from "../shared/metaText";
 import { usePageMeta } from "../lib/seo";
 import { imageProps, type Project } from "../lib/api";
@@ -17,6 +17,7 @@ function Body({ project }: { project: Project }) {
   const section = sectionOf(project.kind);
   usePageMeta(`/${section}/${project.slug}`, { title: `${project.name} | MM System Creator`, description: detailDescription(project.tagline, project.summary) });
   const sectionLabel = project.kind === "system" ? "Sistemas" : "Projetos";
+  const salesCta = project.kind === "system" ? salesCtaFor(project.slug) : null;
   return (
     <article>
       <p className="text-sm text-ink-soft">
@@ -40,10 +41,17 @@ function Body({ project }: { project: Project }) {
         {project.technologies.map(t => <li key={t} className="rounded-s border border-line px-2.5 py-1 text-ink-soft">{t}</li>)}
       </ul>
       <div className="mt-10 flex flex-wrap gap-3">
-        {project.externalUrl && <a className="btn btn-primary" {...linkProps(project.externalUrl)}>Abrir {project.name}</a>}
-        {/* Caminho de contato em todo detalhe de projeto; sem "Abrir", ele vira a ação principal da página.
-            Em sistema (já escolhido nesta página), o contato chega com a mensagem inicial preenchida. */}
-        <Link href={project.kind === "system" ? contactRouteFor(project.slug) : "/contato"} className={project.externalUrl ? "btn btn-ghost" : "btn btn-primary"}>Falar sobre o {project.name}</Link>
+        {/* Ação primária do detalhe de sistema: o site de venda, quando existe. "Abrir" e o contato ficam secundários
+            para não haver três botões primários competindo na mesma tela. */}
+        {salesCta && (
+          <a className="btn btn-primary" href={salesCta.href} target="_blank" rel="noopener noreferrer">
+            {salesCta.label}<span className="sr-only"> (abre em nova aba)</span>
+          </a>
+        )}
+        {project.externalUrl && <a className={salesCta ? "btn btn-ghost" : "btn btn-primary"} {...linkProps(project.externalUrl)}>Abrir {project.name}</a>}
+        {/* Caminho de contato em todo detalhe de projeto; sem site de venda nem "Abrir", ele vira a ação principal
+            da página. Em sistema (já escolhido nesta página), o contato chega com a mensagem inicial preenchida. */}
+        <Link href={project.kind === "system" ? contactRouteFor(project.slug) : "/contato"} className={salesCta || project.externalUrl ? "btn btn-ghost" : "btn btn-primary"}>Falar sobre o {project.name}</Link>
         {project.repoUrl && (
           <a className="btn btn-ghost" {...linkProps(project.repoUrl)}>Ver código no GitHub<span className="sr-only"> (abre em nova aba)</span></a>
         )}

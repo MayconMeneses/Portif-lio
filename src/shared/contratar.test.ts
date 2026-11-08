@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SALES_SITE_BY_SYSTEM, SALES_SITE_URL } from "../data/company.js";
-import { contactRouteFor, hireMessage, prefillMessage } from "./contratar.js";
+import { contactRouteFor, hireMessage, prefillMessage, SALES_CTA_LABEL, salesCtaFor } from "./contratar.js";
 
 const SYSTEMS = [
   { slug: "comandiva", name: "Comandiva" },
@@ -40,5 +40,24 @@ describe("site de venda", () => {
     expect(SALES_SITE_BY_SYSTEM["agropulso"]).toBeUndefined();
     expect(SALES_SITE_URL).toMatch(/^https:\/\//);
     expect(SALES_SITE_URL).toContain("direto=1");
+  });
+});
+
+describe("salesCtaFor (botão Conhecer mais ou contratar)", () => {
+  it("no Comandiva, o botão usa o texto exato pedido pelo dono e aponta para o site de venda", () => {
+    const cta = salesCtaFor("comandiva");
+    expect(cta).not.toBeNull();
+    expect(cta?.label).toBe("Conhecer mais ou contratar");
+    expect(cta?.label).toBe(SALES_CTA_LABEL);
+    expect(cta?.href).toBe(SALES_SITE_URL);
+    expect(cta?.label).not.toMatch(/[—–]/);
+  });
+
+  it("no AgroPulso, não existe botão de site de venda (sem inventar link)", () => {
+    expect(salesCtaFor("agropulso")).toBeNull();
+  });
+
+  it("slug desconhecido também não gera botão", () => {
+    expect(salesCtaFor("sistema-inexistente")).toBeNull();
   });
 });
