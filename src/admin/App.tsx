@@ -3,6 +3,7 @@ import { Link, Redirect, Route, Switch, useRoute } from "wouter";
 import { ApiError, request } from "./api";
 import Leads from "./Leads";
 import Projects from "./Projects";
+import ResumoPage from "./Resumo";
 import StatsPage from "./Stats";
 import ThemePage from "./Theme";
 import { Button, Field, inputClass, Notice } from "./ui";
@@ -70,6 +71,7 @@ export default function App() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-2">
           <nav aria-label="Painel" className="flex flex-wrap items-center gap-1">
             <span className="mr-3 font-display text-sm font-semibold">Painel do site</span>
+            <NavLink to="/resumo" label="Resumo" />
             <NavLink to="/contatos" label="Contatos" />
             <NavLink to="/vitrine" label="Vitrine" />
             <NavLink to="/visitas" label="Visitas" />
@@ -83,7 +85,8 @@ export default function App() {
       </header>
       <main className="mx-auto max-w-5xl px-4 py-8">
         <Switch>
-          <Route path="/"><Redirect to="/contatos" /></Route>
+          <Route path="/"><Redirect to="/resumo" /></Route>
+          <Route path="/resumo" component={ResumoPage} />
           <Route path="/contatos" component={Leads} />
           <Route path="/vitrine" component={Projects} />
           <Route path="/visitas" component={StatsPage} />

@@ -29,6 +29,14 @@ export type Lead = {
   telegramCopyDeletedAt: number | null; dataRequestAt: number | null;
 };
 export type LeadStatus = "new" | "in_progress" | "answered" | "archived";
+/** Resumo inicial do painel (GET /resumo): contatos novos, prazos da semana e visitas dos últimos 7 dias. */
+export type ResumoDeadline = { kind: "copy" | "data_request"; leadId: number; name: string; deadline: number; overdue: boolean };
+export type Resumo = {
+  generatedAt: number;
+  newLeads: { count: number; items: Array<{ id: number; name: string; createdAt: number }> };
+  deadlines: ResumoDeadline[];
+  visits: { since: string; total: number; byDay: Array<{ day: string; views: number }>; topPages: Array<{ path: string; views: number }> };
+};
 export type Kind = "system" | "project";
 export type Stage = "no_ar" | "finalizado" | "em_desenvolvimento" | "experimental";
 export type AdminProject = {

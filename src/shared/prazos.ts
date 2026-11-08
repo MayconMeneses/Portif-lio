@@ -18,6 +18,11 @@ export const dataRequestDeadline = (createdAt: number): number => createdAt + DA
 /** Quando começa a valer o lembrete (7 dias antes do prazo). */
 export const reminderStart = (deadline: number): number => deadline - REMINDER_BEFORE_DAYS * DAY_MS;
 
+/** Chave do dia "AAAA-MM-DD" no fuso de Fortaleza (UTC-3, sem horário de verão). */
+export function dayKeyBR(ms: number): string {
+  return new Date(ms - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 /** Dia "dd/mm/aaaa" no fuso de Fortaleza (UTC-3, sem horário de verão). */
 export function formatDayBR(ms: number): string {
   const [year, month, day] = new Date(ms - 3 * 60 * 60 * 1000).toISOString().slice(0, 10).split("-");
