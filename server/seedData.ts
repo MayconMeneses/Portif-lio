@@ -32,7 +32,8 @@ export const SITE_PROJECTS_SEED: SeedProject[] = [
     stage: "no_ar",
     featured: true,
     sortOrder: 1,
-    externalUrl: "/comercial",
+    // A página de venda (/comercial) foi aposentada em 2026-11-08 e leva a esta mesma página: sem botão "Abrir", para não virar laço.
+    externalUrl: null,
     repoUrl: "https://github.com/MayconMeneses/Comandiva",
     technologies: ["React", "TypeScript", "Node.js", "Express", "tRPC", "MySQL", "Drizzle"],
   },
