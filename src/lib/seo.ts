@@ -36,6 +36,10 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: "Falar comigo | MM System Creator",
     description: "Conte o que você precisa para o seu sistema. Envie nome, e-mail e mensagem pelo formulário; respondo pelo contato informado.",
   },
+  "/contratar": {
+    title: "Contratar um sistema | MM System Creator",
+    description: "Veja como contratar o Comandiva ou o AgroPulso: site de venda ou mensagem direta ao criador, Maycon Meneses.",
+  },
   "/faq": {
     title: "Perguntas frequentes | MM System Creator",
     description: "Como pedir orçamento, estágio e venda dos sistemas, cobrança, prazo de resposta e atendimento remoto. Respostas diretas do autor.",

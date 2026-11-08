@@ -20,6 +20,17 @@ export const SOCIAL_LINKS = [
 ] as const;
 
 /**
+ * Site de venda (o antigo site comercial do Comandiva, hoje servido pela VPS com a exceção "direto=1").
+ * Aberto em nova aba pela página /contratar.
+ */
+export const SALES_SITE_URL = "https://mmsystem.tech/comercial?direto=1";
+
+/** Site de venda por slug de sistema. Hoje só o Comandiva tem: sistema sem entrada nesta lista mostra só a opção de contato. */
+export const SALES_SITE_BY_SYSTEM: Record<string, string> = {
+  comandiva: SALES_SITE_URL,
+};
+
+/**
  * Serviços confirmados pelo dono (nomes). A frase de cada um descreve o tipo de trabalho em
  * termos gerais; `example` aponta para um projeto real do portfólio que mostra aquele trabalho
  * (slug em site_projects). Nenhum cliente, número ou prazo é afirmado aqui.

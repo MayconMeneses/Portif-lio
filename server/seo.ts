@@ -23,6 +23,10 @@ export const MARCA_STATIC_META: Record<string, MarcaMeta> = {
     title: "Falar comigo | MM System Creator",
     description: "Conte o que você precisa para o seu sistema. Envie nome, e-mail e mensagem pelo formulário; respondo pelo contato informado.",
   },
+  "/contratar": {
+    title: "Contratar um sistema | MM System Creator",
+    description: "Veja como contratar o Comandiva ou o AgroPulso: site de venda ou mensagem direta ao criador, Maycon Meneses.",
+  },
   "/faq": {
     title: "Perguntas frequentes | MM System Creator",
     description: "Como pedir orçamento, estágio e venda dos sistemas, cobrança, prazo de resposta e atendimento remoto. Respostas diretas do autor.",
@@ -111,7 +115,7 @@ export function injectSocialImage(html: string, imageUrl: string): string {
     .replace(/(<meta name="twitter:image" content=")[^"]*(")/, (_m, a, b) => `${a}${imageUrl}${b}`);
 }
 
-const SITEMAP_STATIC_ROUTES = ["/", "/sistemas", "/projetos", "/contato", "/faq", "/privacidade", "/termos"] as const;
+const SITEMAP_STATIC_ROUTES = ["/", "/sistemas", "/projetos", "/contratar", "/contato", "/faq", "/privacidade", "/termos"] as const;
 
 const xmlEscape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 

@@ -1,7 +1,9 @@
-import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "wouter";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { Link, useSearch } from "wouter";
 import { submitContact, validateContact, type ContactInput, type FieldErrors } from "../lib/contact";
+import { useProjects } from "../lib/api";
 import { PAGE_META, usePageMeta } from "../lib/seo";
+import { prefillMessage } from "../shared/contratar";
 
 const EMPTY: ContactInput = { name: "", email: "", whatsapp: "", message: "", website: "" };
 
@@ -26,6 +28,19 @@ export default function Contact() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [problem, setProblem] = useState("");
+
+  // Chegada pela página /contratar: ?sistema=<slug> preenche a mensagem inicial (o usuário pode editar).
+  const systemSlug = new URLSearchParams(useSearch()).get("sistema");
+  const projects = useProjects();
+  const [prefilled, setPrefilled] = useState(false);
+  useEffect(() => {
+    if (prefilled || projects.status !== "ready") return;
+    const message = prefillMessage(values.message, systemSlug, projects.projects);
+    if (message) {
+      setValues(current => ({ ...current, message }));
+      setPrefilled(true);
+    }
+  }, [prefilled, projects, systemSlug, values.message]);
 
   const set = (key: keyof ContactInput) => (event: { target: { value: string } }) => setValues(current => ({ ...current, [key]: event.target.value }));
   const ids = { name: `${base}-nome`, email: `${base}-email`, whatsapp: `${base}-whatsapp`, message: `${base}-mensagem` };

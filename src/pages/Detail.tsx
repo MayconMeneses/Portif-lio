@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { WithProjects } from "../components/Async";
 import { StageBadge } from "../components/ProjectCard";
 import { sectionOf } from "../lib/routes";
+import { contactRouteFor } from "../shared/contratar";
 import { detailDescription } from "../shared/metaText";
 import { usePageMeta } from "../lib/seo";
 import { imageProps, type Project } from "../lib/api";
@@ -40,8 +41,9 @@ function Body({ project }: { project: Project }) {
       </ul>
       <div className="mt-10 flex flex-wrap gap-3">
         {project.externalUrl && <a className="btn btn-primary" {...linkProps(project.externalUrl)}>Abrir {project.name}</a>}
-        {/* Caminho de contato em todo detalhe de projeto; sem "Abrir", ele vira a ação principal da página. */}
-        <Link href="/contato" className={project.externalUrl ? "btn btn-ghost" : "btn btn-primary"}>Falar sobre o {project.name}</Link>
+        {/* Caminho de contato em todo detalhe de projeto; sem "Abrir", ele vira a ação principal da página.
+            Em sistema (já escolhido nesta página), o contato chega com a mensagem inicial preenchida. */}
+        <Link href={project.kind === "system" ? contactRouteFor(project.slug) : "/contato"} className={project.externalUrl ? "btn btn-ghost" : "btn btn-primary"}>Falar sobre o {project.name}</Link>
         {project.repoUrl && (
           <a className="btn btn-ghost" {...linkProps(project.repoUrl)}>Ver código no GitHub<span className="sr-only"> (abre em nova aba)</span></a>
         )}
