@@ -1,12 +1,11 @@
 import { Link } from "wouter";
 import { WithProjects } from "../components/Async";
 import { StageBadge } from "../components/ProjectCard";
-import { SALES_SITE_BY_SYSTEM } from "../data/company";
 import { PAGE_META, usePageMeta } from "../lib/seo";
-import { contactRouteFor } from "../shared/contratar";
+import { contactRouteFor, salesCtaFor } from "../shared/contratar";
 
 function SystemCard({ slug, name, tagline, stage }: { slug: string; name: string; tagline: string; stage: "no_ar" | "finalizado" | "em_desenvolvimento" | "experimental" }) {
-  const salesUrl = SALES_SITE_BY_SYSTEM[slug];
+  const salesCta = salesCtaFor(slug);
   return (
     <li className="rounded-m border border-line p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -15,12 +14,12 @@ function SystemCard({ slug, name, tagline, stage }: { slug: string; name: string
       </div>
       <p className="mt-1 text-ink-soft">{tagline}</p>
       <div className="mt-5 flex flex-wrap gap-3">
-        {salesUrl && (
-          <a className="btn btn-primary" href={salesUrl} target="_blank" rel="noopener noreferrer">
-            Conhecer e contratar<span className="sr-only"> (abre em nova aba)</span>
+        {salesCta && (
+          <a className="btn btn-primary" href={salesCta.href} target="_blank" rel="noopener noreferrer">
+            {salesCta.label}<span className="sr-only"> (abre em nova aba)</span>
           </a>
         )}
-        <Link className={salesUrl ? "btn btn-ghost" : "btn btn-primary"} href={contactRouteFor(slug)}>
+        <Link className={salesCta ? "btn btn-ghost" : "btn btn-primary"} href={contactRouteFor(slug)}>
           Mandar mensagem ao criador
         </Link>
       </div>
