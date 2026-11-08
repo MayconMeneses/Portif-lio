@@ -43,7 +43,7 @@ describe("páginas do site público", () => {
   it("páginas fixas respondem 200 com meta própria no HTML cru e noindex", async () => {
     for (const [p, titulo] of [
       ["/marca", "MM System Creator | Sistemas por Maycon Meneses"], ["/marca/sistemas", "Sistemas | MM System Creator"], ["/marca/projetos", "Projetos | MM System Creator"],
-      ["/marca/contato", "Falar comigo | MM System Creator"], ["/marca/faq", "Perguntas frequentes | MM System Creator"], ["/marca/privacidade", "Política de Privacidade | MM System Creator"], ["/marca/termos", "Termos de Uso do Site | MM System Creator"],
+      ["/marca/contato", "Falar comigo | MM System Creator"], ["/marca/contratar", "Contratar um sistema | MM System Creator"], ["/marca/faq", "Perguntas frequentes | MM System Creator"], ["/marca/privacidade", "Política de Privacidade | MM System Creator"], ["/marca/termos", "Termos de Uso do Site | MM System Creator"],
     ] as const) {
       const res = await get(p);
       const html = await res.text();

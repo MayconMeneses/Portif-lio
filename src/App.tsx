@@ -1,6 +1,7 @@
 import { Route, Switch } from "wouter";
 import { Layout } from "./components/Layout";
 import Contact from "./pages/Contact";
+import Contratar from "./pages/Contratar";
 import Detail from "./pages/Detail";
 import Faq from "./pages/Faq";
 import Home from "./pages/Home";
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/sistemas">{() => <Listing kind="system" />}</Route>
         <Route path="/projetos">{() => <Listing kind="project" />}</Route>
         <Route path="/contato" component={Contact} />
+        <Route path="/contratar" component={Contratar} />
         <Route path="/faq" component={Faq} />
         <Route path="/privacidade" component={Privacy} />
         <Route path="/termos" component={Terms} />

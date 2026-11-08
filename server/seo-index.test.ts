@@ -123,6 +123,7 @@ describe("indexação LIGADA, na raiz", () => {
     const xml = await res.text();
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]!);
     expect(urls).toContain(`${ORIGIN}/`);
+    expect(urls).toContain(`${ORIGIN}/contratar`);
     expect(urls).toContain(`${ORIGIN}/sistemas/comandiva`);
     expect(urls).toContain(`${ORIGIN}/projetos/dashboard-universal`);
     expect(xml).not.toContain("rascunho-secreto");
