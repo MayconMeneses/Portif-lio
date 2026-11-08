@@ -8,6 +8,7 @@ import type { Config } from "./config.js";
 import type { Db } from "./db.js";
 import { createRateLimiter, type RateLimiter } from "./rateLimit.js";
 import { createRepo, DuplicateSlugError, LEAD_STATUSES } from "./repo.js";
+import { buildResumo } from "./resumo.js";
 import { buildRobots, buildSitemap, injectMarcaMeta, injectSocialImage, normalizeMarcaPath, resolveMarcaPage, setRobotsMeta, stripCanonical } from "./seo.js";
 import { isSafeSiteUrl, SITE_URL_MESSAGE } from "./siteUrl.js";
 import { buildNewLeadMessage, type Notifier } from "./telegram.js";
@@ -261,6 +262,12 @@ export function createApp(deps: Deps): { app: Express; repo: ReturnType<typeof c
     const days = z.coerce.number().int().refine(n => [7, 30, 90, 365].includes(n)).safeParse(req.query.days ?? 30);
     if (!days.success) return void res.status(400).json({ error: "Período inválido." });
     res.json(repo.pageviewStats(days.data));
+  });
+
+  // Resumo (primeira tela do painel): contatos novos, prazos da semana e visitas dos últimos 7 dias, tudo de leitura.
+  // Mesma sessão das demais rotas do painel; a consulta de contatos traz só nome/status/datas, sem o conteúdo pessoal.
+  admin.get("/resumo", (_req, res) => {
+    res.json(buildResumo({ now: now(), leads: repo.listLeadsForSummary(), pageviews: repo.pageviewStats(7) }));
   });
 
   // Tema: cores editáveis, SEMPRE conferidas contra o WCAG AA no servidor (o painel mostra a mesma conta, mas quem decide é aqui)

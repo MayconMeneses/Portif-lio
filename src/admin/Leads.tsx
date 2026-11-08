@@ -40,6 +40,13 @@ export default function Leads() {
     }
   }, [filter]);
   useEffect(() => { void load(); }, [load]);
+  // Link do Resumo: /contatos#contato-N abre a tela já no contato. Os novos ficam no topo (ordem por id), então ele
+  // está na primeira página; se não estiver, a tela continua funcionando normalmente.
+  useEffect(() => {
+    if (loading) return;
+    const target = window.location.hash.match(/^#contato-(\d+)$/)?.[1];
+    if (target) document.getElementById(`contato-${target}`)?.scrollIntoView({ block: "start" });
+  }, [rows, loading]);
 
   const fail = (e: unknown) => setMessage({ kind: "error", text: e instanceof ApiError ? e.message : "Não foi possível concluir a ação." });
   const setStatus = (lead: Lead, status: LeadStatus) => {
@@ -97,7 +104,7 @@ export default function Leads() {
         {rows.map(lead => {
           const wa = lead.whatsapp ? whatsappLink(lead.whatsapp) : null;
           return (
-            <article key={lead.id} className="rounded-m border border-line bg-bg-raised p-5">
+            <article key={lead.id} id={`contato-${lead.id}`} className="rounded-m border border-line bg-bg-raised p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-base font-semibold">{lead.name}</h2>

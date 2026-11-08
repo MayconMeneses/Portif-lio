@@ -2,11 +2,13 @@ import type { Db } from "./db.js";
 import { transaction } from "./db.js";
 import { SITE_PROJECTS_SEED, type SiteProjectKind, type SiteProjectStage } from "./seedData.js";
 import { DEFAULT_THEME, failedChecks, parseTheme, type Theme } from "../src/shared/theme.js";
-import { DATA_REQUEST_DAYS, DAY_MS, REMINDER_BEFORE_DAYS } from "../src/shared/prazos.js";
+import { DATA_REQUEST_DAYS, DAY_MS, dayKeyBR, REMINDER_BEFORE_DAYS } from "../src/shared/prazos.js";
 
 export type ProjectStatus = "draft" | "published";
 export type LeadStatus = "new" | "in_progress" | "answered" | "archived";
 export const LEAD_STATUSES: readonly LeadStatus[] = ["new", "in_progress", "answered", "archived"];
+/** Só o que o Resumo do painel precisa: nome, status e as datas dos compromissos (nunca e-mail, WhatsApp ou mensagem). */
+export type LeadSummary = { id: number; name: string; status: LeadStatus; createdAt: number; telegramCopyDeletedAt: number | null; dataRequestAt: number | null };
 
 /** Prazo de retenção dos contatos: 12 meses (decisão do dono, 2026-11-05). */
 export const LEAD_RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
@@ -241,6 +243,10 @@ export function createRepo(db: Db, now: () => number = Date.now) {
     for (const row of db.prepare("SELECT status, COUNT(*) AS n FROM site_leads GROUP BY status").all() as Array<{ status: LeadStatus; n: number }>) counts[row.status] = row.n;
     return counts;
   };
+  /** Resumo do painel: contatos inteiros só nas colunas que a tela mostra (o conteúdo pessoal fica de fora da consulta). */
+  const listLeadsForSummary = (): LeadSummary[] =>
+    (db.prepare("SELECT id, name, status, created_at, telegram_copy_deleted_at, data_request_at FROM site_leads ORDER BY id DESC").all() as Row[])
+      .map(row => ({ id: row.id as number, name: row.name as string, status: row.status as LeadStatus, createdAt: row.created_at as number, telegramCopyDeletedAt: optNumber(row.telegram_copy_deleted_at), dataRequestAt: optNumber(row.data_request_at) }));
   const setLeadStatus = (id: number, status: LeadStatus) => void db.prepare("UPDATE site_leads SET status = ?, updated_at = ? WHERE id = ?").run(status, now(), id);
   const deleteLead = (id: number) => void db.prepare("DELETE FROM site_leads WHERE id = ?").run(id);
   /** Apaga os contatos com mais de 12 meses. Devolve quantos (nunca o conteúdo). */
@@ -282,8 +288,8 @@ export function createRepo(db: Db, now: () => number = Date.now) {
       .map(row => ({ id: row.id as number, createdAt: row.created_at as number, copyDeleted: row.telegram_copy_deleted_at !== null && row.telegram_copy_deleted_at !== undefined }));
 
   /* ===== Visualizações (agregado, sem dado pessoal) ===== */
-  /** Dia no fuso de Fortaleza (UTC-3, sem horário de verão): "AAAA-MM-DD". */
-  const dayKey = (at: number): string => new Date(at - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  /** Dia no fuso de Fortaleza (UTC-3, sem horário de verão): "AAAA-MM-DD". Mesma função do módulo de prazos. */
+  const dayKey = dayKeyBR;
   /** Soma 1 à contagem do dia e da página. Só dia, caminho e contador; nada que identifique quem acessou. */
   const recordPageview = (path: string): void =>
     void db.prepare("INSERT INTO site_pageviews (day, path, views) VALUES (?, ?, 1) ON CONFLICT(day, path) DO UPDATE SET views = views + 1").run(dayKey(now()), path);
@@ -306,7 +312,7 @@ export function createRepo(db: Db, now: () => number = Date.now) {
     listAllProjects, listAllProjectsWithImages, listPublishedProjects, listPublishedForSitemap, getPublishedBySlug, getProject, createProject, updateProject, setProjectStatus, setProjectFeatured, deleteProject, moveProject, seedProjects,
     listMedia, getMedia, countMedia, addMedia, updateMediaAlt, deleteMedia, moveMedia, mediaBasesForProject,
     getTheme, saveTheme, resetTheme,
-    createLead, getLead, listLeads, countLeadsByStatus, setLeadStatus, deleteLead, purgeExpiredLeads, markCopyDeleted, setDataRequest, dueCopyReminders, dueRequestReminders, markReminderSent, expiringLeads, recordPageview, pageviewStats, purgeOldPageviews, audit,
+    createLead, getLead, listLeads, listLeadsForSummary, countLeadsByStatus, setLeadStatus, deleteLead, purgeExpiredLeads, markCopyDeleted, setDataRequest, dueCopyReminders, dueRequestReminders, markReminderSent, expiringLeads, recordPageview, pageviewStats, purgeOldPageviews, audit,
   };
 }
 
