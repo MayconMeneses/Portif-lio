@@ -111,7 +111,7 @@ export default function Projects() {
               </select>
             </Field>
             <Field label="Tecnologias" hint="Separe por vírgula (até 12)."><input className={inputClass} value={draft.technologies} onChange={e => patch({ technologies: e.target.value })} /></Field>
-            <Field label="Endereço do produto (opcional)" hint="https://... ou um caminho interno como /comercial."><input className={inputClass} value={draft.externalUrl} maxLength={300} onChange={e => patch({ externalUrl: e.target.value })} /></Field>
+            <Field label="Endereço do produto (opcional)" hint="https://... ou um caminho interno que comece com uma barra."><input className={inputClass} value={draft.externalUrl} maxLength={300} onChange={e => patch({ externalUrl: e.target.value })} /></Field>
             <Field label="Repositório (opcional)" hint="https://github.com/..."><input className={inputClass} value={draft.repoUrl} maxLength={300} onChange={e => patch({ repoUrl: e.target.value })} /></Field>
           </div>
           {draft.id === null && (
