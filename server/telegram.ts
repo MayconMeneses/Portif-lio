@@ -39,6 +39,9 @@ export function createNotifier(config: Pick<Config, "telegramBotToken" | "telegr
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ chat_id: config.telegramChatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
+        // Sem limite, um Telegram que não responde deixaria o envio pendurado para sempre (e os lembretes/expurgo junto).
+        // O erro de timeout cai no catch abaixo, como qualquer falha de rede.
+        signal: AbortSignal.timeout(10_000),
       });
       // Registra só o MOTIVO (nunca o texto, que pode ter dado pessoal, nem o token): sem isto, um token revogado falha em silêncio.
       if (!response.ok) {

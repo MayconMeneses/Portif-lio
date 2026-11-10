@@ -132,11 +132,13 @@ export function createAuth(deps: { db: Db; config: Pick<Config, "production" | "
   function login(ip: string, email: string, password: string): { ok: true; admin: Admin; token: string; expiresAt: number } | { ok: false; status: 401 | 429; retryAfterSeconds?: number } {
     const normalized = email.trim().toLowerCase();
     const byIp = limiter.check(`login-ip:${ip}`, LOGIN_IP);
-    const byEmail = limiter.check(`login-email:${normalized}`, LOGIN_EMAIL);
+    // Chave IP+e-mail: falhas de estranhos, de outros IPs, não travam o login do dono. O limite por IP segue valendo.
+    const emailKey = `login-email:${ip}:${normalized}`;
+    const byEmail = limiter.check(emailKey, LOGIN_EMAIL);
     if (!byIp.allowed || !byEmail.allowed) return { ok: false, status: 429, retryAfterSeconds: Math.max(byIp.retryAfterSeconds ?? 0, byEmail.retryAfterSeconds ?? 0) };
     const admin = authenticate(normalized, password);
     if (!admin) return { ok: false, status: 401 };
-    limiter.clear(`login-email:${normalized}`);
+    limiter.clear(emailKey);
     const session = createSession(admin.id);
     return { ok: true, admin, ...session };
   }
