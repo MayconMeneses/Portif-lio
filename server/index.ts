@@ -7,6 +7,11 @@ import { createRepo } from "./repo.js";
 import { createNotifier } from "./telegram.js";
 
 const config = loadConfig();
+
+// Rede de segurança: uma promessa rejeitada sem tratador (ex.: bug em rota ou tarefa) é registrada e o serviço segue de pé.
+process.on("unhandledRejection", reason => {
+  console.error("[site] promessa rejeitada sem tratamento:", reason instanceof Error ? reason.message : String(reason));
+});
 const db = openDb(path.join(config.dataDir, "site.db"));
 const applied = migrate(db);
 if (applied.length > 0) console.log(`[site] migrations aplicadas: ${applied.join(", ")}`);

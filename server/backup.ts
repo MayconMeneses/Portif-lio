@@ -17,15 +17,21 @@ export function runBackup(db: Db, dataDir: string, mediaDir: string, now = new D
   const root = path.join(dataDir, "backups");
   const dir = path.join(root, stamp);
   fs.mkdirSync(dir, { recursive: true });
-  backupTo(db, path.join(dir, "site.db"));
   let images = 0;
-  if (fs.existsSync(mediaDir)) {
-    fs.mkdirSync(path.join(dir, "media"), { recursive: true });
-    for (const name of fs.readdirSync(mediaDir)) {
-      if (!/^[0-9a-f]{32}-(800|1600)\.webp$/.test(name)) continue;
-      fs.copyFileSync(path.join(mediaDir, name), path.join(dir, "media", name));
-      images += 1;
+  try {
+    backupTo(db, path.join(dir, "site.db"));
+    if (fs.existsSync(mediaDir)) {
+      fs.mkdirSync(path.join(dir, "media"), { recursive: true });
+      for (const name of fs.readdirSync(mediaDir)) {
+        if (!/^[0-9a-f]{32}-(800|1600)\.webp$/.test(name)) continue;
+        fs.copyFileSync(path.join(mediaDir, name), path.join(dir, "media", name));
+        images += 1;
+      }
     }
+  } catch (error) {
+    // Pasta parcial com nome de data entraria na rotação dos 7 e empurraria um backup bom para fora.
+    fs.rmSync(dir, { recursive: true, force: true });
+    throw error;
   }
   // Rotação: só mexe em pastas com nome de data (nada além disso é apagado).
   const dated = fs.readdirSync(root).filter(name => /^\d{8}-\d{6}$/.test(name)).sort();

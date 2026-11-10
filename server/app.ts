@@ -60,6 +60,15 @@ const HIT_LIMIT = { windowMs: 60 * 1000, maxAttempts: 60 };
 const BOT_PATTERN = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|uptime|curl|wget|python|axios|node-fetch|go-http|java\//i;
 const idParam = z.coerce.number().int().positive();
 
+/**
+ * Express 4 não captura rejeição de rota async: o erro vira "unhandledRejection" e derruba o processo (Node 24).
+ * Este envoltório encaminha a rejeição para next(error), que cai no tratador final (resposta 500 limpa).
+ */
+const asyncHandler = (fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>) =>
+  (req: Request, res: Response, next: NextFunction): void => {
+    fn(req, res, next).catch(next);
+  };
+
 function zodMessage(error: z.ZodError): string {
   const first = error.issues[0];
   return first ? `${first.path.join(".") || "entrada"}: ${first.message}` : "Entrada inválida.";
@@ -159,7 +168,7 @@ export function createApp(deps: Deps): { app: Express; repo: ReturnType<typeof c
     done();
   });
 
-  api.post("/contact", async (req, res) => {
+  api.post("/contact", asyncHandler(async (req, res) => {
     const parsed = contactInput.safeParse(req.body);
     if (!parsed.success) return void res.status(400).json({ error: zodMessage(parsed.error) });
     const input = parsed.data;
@@ -172,7 +181,7 @@ export function createApp(deps: Deps): { app: Express; repo: ReturnType<typeof c
     // Grava primeiro, avisa depois: falha do Telegram nunca perde nem desfaz o contato.
     if (result.created) void notify(buildNewLeadMessage(result.lead)).catch(() => undefined);
     res.json({ ok: true });
-  });
+  }));
 
   /* ===== Login do painel ===== */
   api.post("/admin/login", auth.sameOriginJson, (req, res) => {
@@ -370,7 +379,7 @@ export function createApp(deps: Deps): { app: Express; repo: ReturnType<typeof c
   // Imagens do projeto. Envio: JSON { alt, data } com o arquivo em base64. O tipo é decidido pelos BYTES (nunca pelo nome).
   const uploadInput = z.object({ alt: z.string().trim().min(1, "Descreva a imagem (texto alternativo).").max(200), data: z.string().min(1).max(Math.ceil((MAX_UPLOAD_BYTES * 4) / 3) + 16) });
   const UPLOAD_LIMIT = { windowMs: 60 * 60 * 1000, maxAttempts: 40 };
-  admin.post("/projects/:id/images", async (req, res) => {
+  admin.post("/projects/:id/images", asyncHandler(async (req, res) => {
     const id = parseId(req, res);
     if (id === null) return;
     const body = uploadInput.safeParse(req.body);
@@ -384,6 +393,12 @@ export function createApp(deps: Deps): { app: Express; repo: ReturnType<typeof c
       const processed = await processImage(Buffer.from(body.data.data, "base64"));
       const base = newFileBase();
       writeImageFiles(config.mediaDir, base, processed);
+      // Recontagem logo antes de gravar, em trecho síncrono: dois envios simultâneos passam pela checagem inicial
+      // (o processamento da imagem é assíncrono), então só esta contagem impede passar de MAX_IMAGES_PER_PROJECT.
+      if (repo.countMedia(id) >= MAX_IMAGES_PER_PROJECT) {
+        removeImageFiles(config.mediaDir, base);
+        return void res.status(400).json({ error: `Máximo de ${MAX_IMAGES_PER_PROJECT} imagens por item.` });
+      }
       let media;
       try {
         media = repo.addMedia({ projectId: id, fileBase: base, width: processed.width, height: processed.height, smallWidth: processed.smallWidth, bytes: processed.bytes, alt: body.data.alt });
@@ -398,7 +413,7 @@ export function createApp(deps: Deps): { app: Express; repo: ReturnType<typeof c
       if (error instanceof ImageError) return void res.status(400).json({ error: error.message });
       throw error;
     }
-  });
+  }));
   const mediaOf = (req: Request, res: Response) => {
     const id = parseId(req, res);
     if (id === null) return null;
@@ -492,7 +507,10 @@ function registerFront(app: Express, config: Config, repo: ReturnType<typeof cre
   app.use(mount, (req, res, next) => {
     const [pathname, query] = req.originalUrl.split("?");
     if (!pathname || pathname.length <= 1 || !pathname.endsWith("/")) return next();
-    res.redirect(301, pathname.replace(/\/+$/, "") + (query ? `?${query}` : ""));
+    // Barras (ou contrabarras) repetidas no início viram uma só: "//evil.example/" não pode gerar "Location: //evil.example"
+    // (URL sem protocolo = redirecionamento aberto para outro site).
+    const clean = pathname.replace(/\/+$/, "").replace(/^[/\\]+/, "/") || "/";
+    res.redirect(301, clean + (query ? `?${query}` : ""));
   });
   app.use(`${base}/assets`, express.static(path.join(distDir, "assets"), { maxAge: "1y", immutable: true, index: false, redirect: false, fallthrough: false }));
   // Os modelos HTML do build (index.html, admin.html) NUNCA saem crus pelo static: o index.html traz canônica de exemplo
