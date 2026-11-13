@@ -31,25 +31,26 @@ export const SALES_SITE_BY_SYSTEM: Record<string, string> = {
 };
 
 /**
- * Serviços confirmados pelo dono (nomes). A frase de cada um descreve o tipo de trabalho em
- * termos gerais; `example` aponta para um projeto real do portfólio que mostra aquele trabalho
+ * Serviços confirmados pelo dono (nomes). A frase de cada um diz o que o trabalho entrega, em
+ * termos que o projeto de exemplo comprova; `example` aponta para um projeto real do portfólio
  * (slug em site_projects). Nenhum cliente, número ou prazo é afirmado aqui.
  */
 export const SERVICE_ITEMS = [
-  { name: "Sistemas web sob medida", line: "Aplicações completas, do banco de dados à interface e à cobrança.", example: "comandiva", exampleNote: "Conduzido de ponta a ponta: backend, interface, cobrança e site." },
-  { name: "Sistemas de gestão", line: "Cadastros, controle financeiro, equipe e relatórios num só sistema.", example: "agropulso", exampleNote: "Safras, despesas, colheitas, vendas e o resultado de cada safra." },
-  { name: "Automação de processos", line: "Tarefas repetitivas, como organizar planilhas e gerar relatórios, feitas pelo sistema.", example: "dashboard-universal", exampleNote: "Importa planilhas e dados de mapa, confere a qualidade e monta o relatório em PDF." },
-  { name: "Painéis e relatórios", line: "Gráficos, mapas e indicadores a partir dos seus dados.", example: "dashboard-universal", exampleNote: "12 tipos de gráfico, mapa e relatório em PDF." },
+  { name: "Sistemas web sob medida", line: "Cardápio, pedidos, pagamento e painel ligados ao mesmo banco de dados, do desenho das tabelas até a tela do cliente.", example: "comandiva", exampleNote: "Conduzido de ponta a ponta: backend, interface, cobrança e site." },
+  { name: "Sistemas de gestão", line: "Despesas, vendas e resultado de cada período num só lugar, para quem hoje anota em caderno ou planilha.", example: "agropulso", exampleNote: "Safras, despesas, colheitas, vendas e o resultado de cada safra." },
+  { name: "Automação de processos", line: "O sistema importa a planilha, confere os dados e entrega o relatório pronto, no lugar da conta feita à mão.", example: "dashboard-universal", exampleNote: "Importa planilhas e dados de mapa, confere a qualidade e monta o relatório em PDF." },
+  { name: "Painéis e relatórios", line: "Gráficos e mapas montados a partir dos seus próprios dados, com relatório em PDF para levar à reunião.", example: "dashboard-universal", exampleNote: "Vários tipos de gráfico, mapa e relatório em PDF." },
 ] as const;
 
 export const SERVICES = SERVICE_ITEMS.map(item => item.name);
 
-/** Tecnologias, como estão no currículo do dono. */
+/**
+ * Tecnologias. "Base": as que aparecem nos sistemas publicados (Comandiva, AgroPulso e Dashboard Universal,
+ * conferido nos package.json e nos cadastros do portfólio). "Também uso": o restante do currículo do dono.
+ */
 export const STACK = [
-  { group: "Linguagens", items: ["TypeScript", "JavaScript", "SQL", "Python", "Java", "C", "HTML e CSS"] },
-  { group: "Backend e dados", items: ["Node.js", "Fastify", "Express", "tRPC", "Zod", "Drizzle", "MySQL", "PostgreSQL", "SQLite"] },
-  { group: "Interface e desktop", items: ["React", "Vite", "Chart.js", "Leaflet", "Electron", "PWA"] },
-  { group: "Ferramentas", items: ["Git e GitHub", "Docker", "GitHub Actions", "Testes automatizados", "ESLint"] },
+  { group: "Base", items: ["TypeScript", "React", "Vite", "Node.js", "Express", "tRPC", "Zod", "Drizzle", "MySQL", "SQLite", "Docker", "Fastify", "Electron", "Chart.js", "Leaflet", "PWA"] },
+  { group: "Também uso", items: ["JavaScript", "SQL", "Python", "Java", "C", "HTML e CSS", "PostgreSQL", "Git e GitHub", "GitHub Actions", "Testes automatizados", "ESLint"] },
 ] as const;
 
 /** Quem desenvolve. Formação e cidade autorizadas pelo dono; a Prefeitura aparece só como origem do Dashboard Universal. */

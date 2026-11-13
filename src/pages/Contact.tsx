@@ -91,7 +91,7 @@ export default function Contact() {
   return (
     <section aria-labelledby="titulo" className="max-w-2xl">
       <h1 id="titulo" className="h1">Falar comigo</h1>
-      <p className="lead mt-4">Conte o que você precisa. Respondo pelo e-mail ou pelo WhatsApp que você informar.</p>
+      <p className="lead mt-4">Conte o que você precisa, o contexto do negócio, quantas pessoas vão usar e o prazo que você tem. Respondo pelo e-mail ou pelo WhatsApp que você informar.</p>
 
       <form onSubmit={onSubmit} noValidate className="mt-10 grid gap-6">
         {problem && <p role="alert" className="rounded-m border border-line-strong p-4 font-medium">{problem}</p>}
@@ -105,7 +105,7 @@ export default function Contact() {
         <Field id={ids.whatsapp} label="WhatsApp (opcional)" hint="Se preferir ser respondido por lá." error={errors.whatsapp}>
           <input id={ids.whatsapp} name="whatsapp" type="tel" inputMode="tel" className="field" autoComplete="tel" maxLength={24} value={values.whatsapp} onChange={set("whatsapp")} aria-invalid={!!errors.whatsapp} aria-describedby={describe("whatsapp", true)} />
         </Field>
-        <Field id={ids.message} label="Mensagem" hint={`${values.message.trim().length} de 2000 caracteres`} error={errors.message}>
+        <Field id={ids.message} label="Mensagem" hint={`Negócio, quantas pessoas usam e prazo ajudam. ${values.message.trim().length} de 2000 caracteres.`} error={errors.message}>
           <textarea id={ids.message} name="message" className="field" maxLength={2000} required value={values.message} onChange={set("message")} aria-invalid={!!errors.message} aria-describedby={describe("message", true)} />
         </Field>
 

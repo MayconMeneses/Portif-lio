@@ -1,5 +1,4 @@
 import { useEffect, useRef, type CSSProperties } from "react";
-import { CircuitField } from "./CircuitField";
 
 /**
  * Cena guiada pela rolagem: um notebook surge ao longe, se aproxima, a câmera entra na tela e o
@@ -15,8 +14,8 @@ import { CircuitField } from "./CircuitField";
  * contida, toca uma vez (mesma decisão do site comercial para o iPhone do dono).
  */
 const CODE = [
-  "// Medição própria do site: contador agregado.",
-  "// Nenhuma linha identifica ninguém (sem IP nem cookie).",
+  "// Contador agregado do site.",
+  "// Sem IP nem cookie.",
   "export const siteEvents = mysqlTable(",
   '  "site_events",',
   "  {",
@@ -76,7 +75,6 @@ export function CodeReel() {
       <pre className="sr-only">{CODE.join("\n")}</pre>
       {/* Cena decorativa: `inert` tira do foco e da árvore de acessibilidade (o código real está no <pre> acima, para leitor de tela). */}
       <div className="cine-stage" aria-hidden="true" inert>
-        <CircuitField className="cine-bg" still />
         <div className="cine-cam">
           <div className="laptop">
             <div className="lid">
