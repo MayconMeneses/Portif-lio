@@ -1,6 +1,8 @@
 import { Link } from "wouter";
 import { WithProjects } from "../components/Async";
+import { CaseStudyView } from "../components/CaseStudy";
 import { StageBadge } from "../components/ProjectCard";
+import { CASE_STUDIES } from "../data/caseStudies";
 import { sectionOf } from "../lib/routes";
 import { contactRouteFor, salesCtaFor } from "../shared/contratar";
 import { detailDescription } from "../shared/metaText";
@@ -18,29 +20,18 @@ function Body({ project }: { project: Project }) {
   usePageMeta(`/${section}/${project.slug}`, { title: `${project.name} | MM System Creator`, description: detailDescription(project.tagline, project.summary) });
   const sectionLabel = project.kind === "system" ? "Sistemas" : "Projetos";
   const salesCta = project.kind === "system" ? salesCtaFor(project.slug) : null;
+  const study = CASE_STUDIES[project.slug];
+  const repo = project.repoUrl ? <a className="inline-flex min-h-11 items-center underline underline-offset-4" {...linkProps(project.repoUrl)}>GitHub<span className="sr-only"> (abre em nova aba)</span></a> : null;
   return (
     <article>
       <p className="text-sm text-ink-soft">
-        <Link href={`/${section}`} className="underline underline-offset-4">{sectionLabel}</Link> / {project.name}
+        <Link href={`/${section}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{sectionLabel}</Link> / {project.name}
       </p>
-      <h1 className="h1 mt-4">{project.name}</h1>
+      <h1 className="h1 mt-2">{project.name}</h1>
       <p className="lead mt-3">{project.tagline}</p>
       <div className="mt-4"><StageBadge stage={project.stage} /></div>
-      <p className="mt-8 max-w-2xl text-lg">{project.summary}</p>
-      {project.images.length > 0 && (
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2" aria-label="Imagens do projeto">
-          {project.images.map((image, index) => (
-            <li key={image.base}>
-              <img {...imageProps(image, "(min-width: 768px) 480px, 90vw")} loading={index === 0 ? "eager" : "lazy"} decoding="async" className="w-full rounded-m border border-line" />
-            </li>
-          ))}
-        </ul>
-      )}
-      <h2 className="h3 mt-10">Tecnologias</h2>
-      <ul className="mt-3 flex flex-wrap gap-2">
-        {project.technologies.map(t => <li key={t} className="rounded-s border border-line px-2.5 py-1 text-ink-soft">{t}</li>)}
-      </ul>
-      <div className="mt-10 flex flex-wrap gap-3">
+      <p className="mt-8 max-w-[640px] text-lg">{project.summary}</p>
+      <div className="mt-8 flex flex-wrap gap-3">
         {/* Ação primária do detalhe de sistema: o site de venda, quando existe. "Abrir" e o contato ficam secundários
             para não haver três botões primários competindo na mesma tela. */}
         {salesCta && (
@@ -56,6 +47,23 @@ function Body({ project }: { project: Project }) {
           <a className="btn btn-ghost" {...linkProps(project.repoUrl)}>Ver código no GitHub<span className="sr-only"> (abre em nova aba)</span></a>
         )}
       </div>
+      {project.images.length > 0 && (
+        <ul className="mt-12 grid max-w-4xl gap-6" aria-label="Imagens do projeto">
+          {project.images.map((image, index) => (
+            <li key={image.base}>
+              <img {...imageProps(image, "(min-width: 1024px) 896px, 94vw")} loading={index === 0 ? "eager" : "lazy"} decoding="async" className="w-full rounded-m border border-line" />
+            </li>
+          ))}
+        </ul>
+      )}
+      {study ? (
+        <CaseStudyView study={study} stage={<StageBadge stage={project.stage} />} repo={repo} />
+      ) : (
+        <>
+          <h2 className="h3 mt-12">Tecnologias</h2>
+          <p className="mt-3 max-w-[640px] text-ink-soft">{project.technologies.join(", ")}</p>
+        </>
+      )}
     </article>
   );
 }

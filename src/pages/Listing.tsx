@@ -1,6 +1,5 @@
 import { WithProjects } from "../components/Async";
-import { ProjectCard } from "../components/ProjectCard";
-import { Reveal } from "../components/Reveal";
+import { ProjectRow } from "../components/ProjectRow";
 import { PAGE_META, usePageMeta } from "../lib/seo";
 import type { Project } from "../lib/api";
 
@@ -15,12 +14,12 @@ export default function Listing({ kind }: { kind: Project["kind"] }) {
   return (
     <>
       <h1 className="h1">{copy.title}</h1>
-      <div className="mt-10">
+      <div className="mt-10 max-w-3xl">
         <WithProjects>
           {projects => {
             const list = projects.filter(p => p.kind === kind);
             if (list.length === 0) return <p className="text-ink-soft">{copy.empty}</p>;
-            return <div className="grid gap-6 sm:grid-cols-2">{list.map((p, i) => <Reveal key={p.slug} delay={i * 90}><ProjectCard project={p} heading="h2" /></Reveal>)}</div>;
+            return <ul className="border-t border-line">{list.map(p => <ProjectRow key={p.slug} project={p} />)}</ul>;
           }}
         </WithProjects>
       </div>

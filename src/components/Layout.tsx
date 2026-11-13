@@ -18,7 +18,7 @@ function NavLink({ to, label }: { to: string; label: string }) {
     <Link
       href={to}
       aria-current={active ? "page" : undefined}
-      className={`inline-flex min-h-11 items-center rounded-s px-2 font-medium sm:px-3 ${active ? "text-ink underline decoration-accent decoration-2 underline-offset-8" : "text-ink-soft hover:text-ink"}`}
+      className={`inline-flex min-h-11 items-center rounded-s px-1 text-[0.78rem] font-medium sm:px-3 sm:text-base ${to === "/" ? "max-sm:hidden " : ""}${active ? "text-ink underline decoration-accent decoration-2 underline-offset-8" : "text-ink-soft hover:text-ink"}`}
     >
       {label}
     </Link>
@@ -34,12 +34,15 @@ export function Layout({ children }: { children: ReactNode }) {
       <a href="#conteudo" className="skip">Pular para o conteúdo</a>
       <div className="scroll-progress" aria-hidden="true" />
       <header className="border-b border-line">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/" aria-label={`${COMPANY.brand}, página inicial`}>
-            {/* Exibido em 226x96 (tamanho aprovado); o arquivo tem 600 px de largura para ficar nítido em tela de alta densidade. Estilo inline porque o `img { height: auto }` global vence a classe h-12. */}
-            <img src={withBase("/img/mm-logo-header.png")} alt={COMPANY.brand} width={226} height={96} style={{ width: 226, height: 96 }} />
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-x-2 px-2.5 py-3 sm:gap-x-6 sm:px-4">
+          <Link href="/" className="shrink-0" aria-label={`${COMPANY.brand}, página inicial`}>
+            {/* Desktop: logotipo completo em 226x96 (arquivo de 600 px, nítido em tela densa). Celular: só a marca, para o menu caber numa linha. */}
+            <picture>
+              <source media="(max-width: 639px)" srcSet={withBase("/img/mm-logo-icon-160.png")} />
+              <img src={withBase("/img/mm-logo-header.png")} alt={COMPANY.brand} width={226} height={96} className="logo" />
+            </picture>
           </Link>
-          <nav aria-label="Principal" className="flex flex-wrap gap-1">
+          <nav aria-label="Principal" className="flex sm:gap-1">
             {NAV.map(item => <NavLink key={item.to} {...item} />)}
           </nav>
         </div>
@@ -73,3 +76,4 @@ export function Layout({ children }: { children: ReactNode }) {
     </>
   );
 }
+

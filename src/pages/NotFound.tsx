@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <section>
       <h1 className="h1">Página não encontrada</h1>
-      <p className="lead mt-4">O endereço não existe ou a página foi movida.</p>
+      <p className="lead mt-4">Nada neste endereço. Ou ele foi digitado errado, ou a página mudou de lugar. O que está publicado continua a um clique.</p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/" className="btn btn-primary">Voltar ao início</Link>
         <Link href="/sistemas" className="btn btn-ghost">Ver sistemas</Link>
