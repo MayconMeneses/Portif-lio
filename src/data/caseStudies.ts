@@ -74,4 +74,105 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       },
     ],
   },
+  // Casos curtos (problema, como resolve, resultado), escritos em 2026-12-01 a partir do info.md de cada sistema em
+  // Portfolio-material/ e do README do repositório. Onde não há número de uso, não aparece número de uso.
+  agropulso: {
+    facts: [
+      { label: "Tipo", value: "Caderno de campo digital (PWA)" },
+      { label: "Stack", value: "JavaScript, TypeScript, SQLite (sql.js), IndexedDB, service worker" },
+      { label: "Dados", value: "Só no aparelho de quem usa, sem servidor" },
+    ],
+    sections: [
+      {
+        id: "problema",
+        title: "Problema",
+        items: [
+          { text: "O pequeno produtor rural anota custos, colheitas e vendas no caderno, ou nem anota, e só descobre no fim da safra se ela deu resultado." },
+        ],
+      },
+      {
+        id: "solucao",
+        title: "Como resolve",
+        items: [
+          { head: "Safra acompanhada enquanto acontece.", text: "Despesas, dias de trabalho, atividades de campo com foto, colheitas, vendas e recebimentos ficam ligados à safra. O painel mostra o resultado parcial, quanto já foi recebido e quanto falta receber, e avisa quando uma venda passa de 30 dias sem pagamento." },
+          { head: "Funciona sem internet.", text: "Depois de aberto uma vez, o app carrega e grava sem rede: os arquivos ficam no cache do service worker e os dados num banco SQLite que roda no navegador. Só a previsão do tempo e o mapa precisam de internet." },
+          { head: "Relatórios e cópia de segurança.", text: "Relatório da safra e de mão de obra em PDF e CSV, e exportação de todos os dados num arquivo, com opção de senha." },
+        ],
+      },
+      {
+        id: "resultado",
+        title: "Resultado",
+        items: [
+          { text: "Publicado em agropulso.mmsystem.tech, com 185 testes automatizados passando. Ainda não há números de uso: nenhum produtor real usou o app até agora." },
+        ],
+      },
+    ],
+  },
+  "dashboard-universal": {
+    facts: [
+      { label: "Tipo", value: "Gerador de dashboards para Windows" },
+      { label: "Stack", value: "TypeScript, React, Fastify, SQLite, Electron" },
+      { label: "Dados", value: "Processados no próprio computador" },
+    ],
+    sections: [
+      {
+        id: "problema",
+        title: "Problema",
+        items: [
+          { text: "Montar relatórios a partir de planilhas e de arquivos de campo tomava horas na rotina de relatórios de endemias." },
+        ],
+      },
+      {
+        id: "solucao",
+        title: "Como resolve",
+        items: [
+          { head: "Do arquivo ao painel.", text: "Importa CSV, Excel, JSON, GeoJSON, KML e KMZ, reconhece o tipo de cada coluna e monta os gráficos sozinho, com filtro por clique e mapa." },
+          { head: "Qualidade dos dados.", text: "\"Sem dado\" é tratado diferente de zero, e linhas duplicadas são apontadas antes de virarem número no relatório." },
+          { head: "Sem servidor.", text: "Tudo roda no próprio computador. O painel sai como um único arquivo .html, em PDF ou em CSV, e o instalador para Windows confere cada atualização por SHA-256." },
+        ],
+      },
+      {
+        id: "resultado",
+        title: "Resultado",
+        items: [
+          { text: "Versão 0.7.4, com mais de 140 testes automatizados e integração contínua em Ubuntu e Windows. Ainda não há números de uso." },
+        ],
+      },
+    ],
+  },
+  tecnocel: {
+    facts: [
+      { label: "Tipo", value: "Gestão para lojas de celular" },
+      { label: "Stack", value: "PHP, Laravel, Livewire, PostgreSQL" },
+      { label: "Modelo", value: "Várias lojas, dados isolados no banco" },
+      { label: "Versão anterior", value: "Reparo360" },
+    ],
+    sections: [
+      {
+        id: "problema",
+        title: "Problema",
+        items: [
+          { text: "Loja de celular que vende e conserta costuma controlar ordens de serviço, orçamentos, fiado e caixa em caderno ou planilha, e perde prazo, dinheiro e histórico de garantia." },
+        ],
+      },
+      {
+        id: "solucao",
+        title: "Como resolve",
+        items: [
+          { head: "Ordem de serviço de ponta a ponta.", text: "Abertura com o aparelho e o defeito, diagnóstico, orçamento com a aprovação registrada (canal, quem aprovou e versão), conserto e entrega com termo de garantia em PDF." },
+          { head: "Balcão no mesmo sistema.", text: "Vendas, estoque por livro de movimentos, Pix, cartão e dinheiro, e fiado com recebimentos parciais e aviso ao dono quando o pagamento atrasa." },
+          { head: "Uma loja não vê a outra.", text: "O isolamento entre lojas é feito no próprio banco, com Row Level Security, além de permissões por papel e autenticação em dois fatores." },
+          { head: "Evolução do Reparo360.", text: "Parte das regras da ordem de serviço e do orçamento veio do Reparo360. O Tecnocel refaz o sistema como produto para várias lojas." },
+        ],
+      },
+      {
+        id: "resultado",
+        title: "Resultado",
+        items: [
+          { text: "Instalado em homologação, com 1.031 testes automatizados passando na suíte da aplicação. Ainda não há números de uso: nenhuma loja usa em produção." },
+          { text: "Antes do uso real faltam o teste em aparelhos na loja, a conta oficial do WhatsApp para os avisos automáticos e a validação jurídica dos termos." },
+        ],
+      },
+    ],
+  },
 };
