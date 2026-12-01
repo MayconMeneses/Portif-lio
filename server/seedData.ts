@@ -4,7 +4,9 @@ export type SiteProjectStage = "no_ar" | "finalizado" | "em_desenvolvimento" | "
 /**
  * Conteúdo semeado da vitrine institucional (MM System Creator): só fatos verificados
  * (currículo, README e site de cada projeto) e só os projetos que o dono autorizou divulgar
- * em 2026-11-05. Clínica One e Super Jarvis ficam de fora. Sem preço, sem número de usuários,
+ * em 2026-11-05. Clínica One e Super Jarvis ficam de fora. Em 2026-12-01 entrou o Tecnocel, que é a
+ * evolução do Reparo360 (um projeto só na vitrine); o jogo (Nebulance) e o sistema de clínica ficam de fora.
+ * Sem preço, sem número de usuários,
  * sem depoimento. Módulo puro (sem banco nem dotenv) para o teste importar sem carregar o .env.
  */
 export type SeedProject = {
@@ -64,5 +66,20 @@ export const SITE_PROJECTS_SEED: SeedProject[] = [
     externalUrl: null,
     repoUrl: "https://github.com/MayconMeneses/Dashboard",
     technologies: ["TypeScript", "React", "Node.js", "Fastify", "SQLite", "Electron", "Chart.js", "Leaflet"],
+  },
+  {
+    slug: "tecnocel",
+    kind: "system",
+    name: "Tecnocel",
+    tagline: "Gestão para lojas de celular e assistências técnicas",
+    summary:
+      "Evolução do Reparo360. Cuida da assistência técnica de ponta a ponta: ordem de serviço, orçamento, aprovação, entrega, pagamentos, garantia, avisos pelo WhatsApp e relatórios. Cada loja tem os dados isolados das demais.",
+    stage: "em_desenvolvimento",
+    featured: false,
+    sortOrder: 4,
+    // Repositório privado e sem endereço público ainda: sem botão de código nem "Abrir", para não levar a uma página 404.
+    externalUrl: null,
+    repoUrl: null,
+    technologies: ["PHP", "Laravel", "Livewire", "PostgreSQL", "Tailwind CSS", "Docker"],
   },
 ];
