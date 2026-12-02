@@ -14,7 +14,7 @@ export const companyFooter = () =>
 
 /** Redes profissionais que o dono autorizou expor (2026-11-05). Sem e-mail, telefone ou WhatsApp. */
 export const SOCIAL_LINKS = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/maycon-meneses/" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/maycon-meneses" },
   { label: "GitHub", href: "https://github.com/MayconMeneses" },
   { label: "Instagram", href: "https://www.instagram.com/mm_system_creator/" },
 ] as const;
