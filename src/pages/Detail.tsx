@@ -1,6 +1,8 @@
 import { Link } from "wouter";
 import { WithProjects } from "../components/Async";
+import { CaseStudyView } from "../components/CaseStudy";
 import { StageBadge } from "../components/ProjectCard";
+import { CASE_STUDIES } from "../data/caseStudies";
 import { sectionOf } from "../lib/routes";
 import { contactRouteFor, salesCtaFor } from "../shared/contratar";
 import { detailDescription } from "../shared/metaText";
@@ -18,6 +20,7 @@ function Body({ project }: { project: Project }) {
   usePageMeta(`/${section}/${project.slug}`, { title: `${project.name} | MM System Creator`, description: detailDescription(project.tagline, project.summary) });
   const sectionLabel = project.kind === "system" ? "Sistemas" : "Projetos";
   const salesCta = project.kind === "system" ? salesCtaFor(project.slug) : null;
+  const study = CASE_STUDIES[project.slug];
   return (
     <article>
       <p className="text-sm text-ink-soft">
@@ -36,6 +39,7 @@ function Body({ project }: { project: Project }) {
           ))}
         </ul>
       )}
+      {study && <CaseStudyView study={study} />}
       <h2 className="h3 mt-10">Tecnologias</h2>
       <ul className="mt-3 flex flex-wrap gap-2">
         {project.technologies.map(t => <li key={t} className="rounded-s border border-line px-2.5 py-1 text-ink-soft">{t}</li>)}
