@@ -59,7 +59,7 @@ export const SITE_PROJECTS_SEED: SeedProject[] = [
     name: "Dashboard Universal",
     tagline: "Dashboards automáticos a partir dos seus dados",
     summary:
-      "Nasceu da rotina de relatórios de endemias. Importa CSV, Excel, JSON, GeoJSON, KML e KMZ, reconhece os tipos de coluna, sinaliza problemas de qualidade e gera dashboards interativos com gráficos, mapa e relatório em PDF. Tem instalador para Windows.",
+      "Nasceu da rotina de relatórios de endemias. Lê CSV, Excel, Word e PDF com tabelas, JSON, GeoJSON, KML e KMZ, reconhece os tipos de coluna, sinaliza problemas de qualidade e gera dashboards interativos com gráficos explicados, mapa e relatório em PDF. Tem instalador para Windows.",
     stage: "finalizado",
     featured: false,
     sortOrder: 3,
@@ -74,12 +74,12 @@ export const SITE_PROJECTS_SEED: SeedProject[] = [
     tagline: "Gestão para lojas de celular e assistências técnicas",
     summary:
       "Evolução do Reparo360. Cuida da assistência técnica de ponta a ponta: ordem de serviço, orçamento, aprovação, entrega, pagamentos, garantia, avisos pelo WhatsApp e relatórios. Cada loja tem os dados isolados das demais.",
-    stage: "em_desenvolvimento",
+    stage: "no_ar",
     featured: false,
     sortOrder: 4,
-    // Repositório privado e sem endereço público ainda: sem botão de código nem "Abrir", para não levar a uma página 404.
+    // Em uso por um cliente: sem botão "Abrir", para não expor o ambiente da loja.
     externalUrl: null,
-    repoUrl: null,
+    repoUrl: "https://github.com/MayconMeneses/TecnoCel",
     technologies: ["PHP", "Laravel", "Livewire", "PostgreSQL", "Tailwind CSS", "Docker"],
   },
 ];
