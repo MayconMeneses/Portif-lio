@@ -82,4 +82,19 @@ export const SITE_PROJECTS_SEED: SeedProject[] = [
     repoUrl: "https://github.com/MayconMeneses/TecnoCel",
     technologies: ["PHP", "Laravel", "Livewire", "PostgreSQL", "Tailwind CSS", "Docker"],
   },
+  {
+    slug: "solarclub",
+    kind: "system",
+    name: "SolarClub",
+    tagline: "Gestão para empresas de energia solar",
+    summary:
+      "Acompanha a venda e a instalação de energia solar do primeiro contato ao pós-venda: oportunidades, propostas, projeto, vistoria, instalação e chamados. O cliente final segue tudo por um portal próprio, e cada empresa vê só os próprios dados.",
+    // Nome provisório: o nome comercial ainda não foi definido pelo dono.
+    stage: "em_desenvolvimento",
+    featured: false,
+    sortOrder: 5,
+    externalUrl: null,
+    repoUrl: "https://github.com/MayconMeneses/SolarClub",
+    technologies: ["Go", "PostgreSQL", "Vue", "TypeScript", "Tailwind CSS", "PWA"],
+  },
 ];

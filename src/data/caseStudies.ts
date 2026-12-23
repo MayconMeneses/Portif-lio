@@ -180,4 +180,40 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       },
     ],
   },
+  // Escrito em 2026-12-23 a partir do histórico e das decisões do repositório SolarClub.
+  solarclub: {
+    facts: [
+      { label: "Tipo", value: "Gestão para empresas de energia solar" },
+      { label: "Stack", value: "Go, PostgreSQL, Vue, TypeScript" },
+      { label: "Modelo", value: "Várias empresas, dados isolados no banco" },
+      { label: "Situação", value: "Em desenvolvimento, com dados fictícios" },
+    ],
+    sections: [
+      {
+        id: "problema",
+        title: "Problema",
+        items: [
+          { text: "Vender e instalar energia solar passa por muitas mãos: vendedor, engenharia, equipe de campo e pós-venda. Com a informação espalhada entre planilhas e conversas, o combinado na venda se perde até a instalação, e o cliente fica sem saber em que pé está o projeto." },
+        ],
+      },
+      {
+        id: "solucao",
+        title: "Como resolve",
+        items: [
+          { head: "Da oportunidade ao projeto.", text: "O vendedor acompanha clientes, tarefas e propostas. A proposta enviada não muda mais, e o aceite cria o projeto com os mesmos itens e valores." },
+          { head: "Engenharia e campo.", text: "O projeto reúne vistoria com fotos, pendências, protocolo com a distribuidora, checklist, agenda da equipe e os equipamentos com número de série." },
+          { head: "Portal do cliente.", text: "O cliente final vê o projeto, baixa documentos, abre chamados com foto, acompanha as visitas e avalia o atendimento." },
+          { head: "Cada um vê só o que deve.", text: "Uma empresa não acessa os dados de outra, com isolamento feito no próprio banco. Dentro da empresa, o técnico vê só os projetos dele, sem valores." },
+        ],
+      },
+      {
+        id: "resultado",
+        title: "Resultado",
+        items: [
+          { text: "O caminho completo, da venda ao pós-venda, já funciona numa demonstração com dados fictícios. Ainda não foi publicado e nenhuma empresa usa." },
+          { text: "Faltam definir o nome comercial, validar as regras com empresas do setor e preparar a hospedagem." },
+        ],
+      },
+    ],
+  },
 };
