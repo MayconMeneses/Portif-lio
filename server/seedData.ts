@@ -97,4 +97,18 @@ export const SITE_PROJECTS_SEED: SeedProject[] = [
     repoUrl: "https://github.com/MayconMeneses/SolarClub",
     technologies: ["Go", "PostgreSQL", "Vue", "TypeScript", "Tailwind CSS", "PWA"],
   },
+  {
+    slug: "financeiro",
+    kind: "project",
+    name: "Financeiro",
+    tagline: "Finanças pessoais com o valor livre para gastar",
+    summary:
+      "Responde a uma pergunta: quanto posso gastar sem comprometer contas, faturas, reservas e objetivos? Reúne receitas, despesas, cartões, orçamento e dinheiro guardado, e mostra como chegou a cada valor. Funciona no próprio computador de quem usa.",
+    stage: "finalizado",
+    featured: false,
+    sortOrder: 6,
+    externalUrl: null,
+    repoUrl: "https://github.com/MayconMeneses/Financeiro",
+    technologies: ["Python", "Django", "PostgreSQL"],
+  },
 ];

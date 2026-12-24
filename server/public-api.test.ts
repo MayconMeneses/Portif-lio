@@ -21,7 +21,7 @@ describe("GET /marca/api/projects", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
     const { projects } = (await res.json()) as { projects: Array<Record<string, unknown>> };
-    expect(projects.map(p => p.slug)).toEqual(["comandiva", "agropulso", "dashboard-universal", "tecnocel", "solarclub"]);
+    expect(projects.map(p => p.slug)).toEqual(["comandiva", "agropulso", "dashboard-universal", "tecnocel", "solarclub", "financeiro"]);
     for (const project of projects) expect(Object.keys(project).sort()).toEqual(["externalUrl", "featured", "images", "kind", "name", "repoUrl", "slug", "stage", "summary", "tagline", "technologies"].sort());
     expect(JSON.stringify(projects)).not.toContain("rascunho-x");
   });
