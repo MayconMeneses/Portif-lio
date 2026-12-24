@@ -223,7 +223,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     facts: [
       { label: "Tipo", value: "Gestão financeira pessoal" },
       { label: "Stack", value: "Python, Django, PostgreSQL" },
-      { label: "Onde roda", value: "No próprio computador" },
+      { label: "Onde roda", value: "No computador ou em servidor próprio" },
       { label: "Dados", value: "Ficam com quem usa" },
     ],
     sections: [
@@ -242,7 +242,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
           { head: "Cartões sem contar em dobro.", text: "Controla compras, parcelas e faturas, e simula a antecipação de parcelas." },
           { head: "Orçamento e objetivos.", text: "Limite por categoria com aviso escrito quando passa, previsão até o próximo recebimento, reserva de emergência e metas." },
           { head: "Família e relatórios.", text: "Divide contas e reembolsos, importa extratos com prévia e gera relatórios em PDF, Excel e CSV." },
-          { head: "Privacidade.", text: "O sistema responde só no computador de quem usa, com comprovantes e cópias de segurança criptografados. Não pede senha de banco." },
+          { head: "Privacidade.", text: "No Windows, responde só no próprio computador; em servidor, exige HTTPS. Comprovantes e cópias de segurança são criptografados, e o sistema não pede senha de banco." },
         ],
       },
       {
