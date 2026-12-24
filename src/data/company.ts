@@ -47,7 +47,7 @@ export const SERVICES = SERVICE_ITEMS.map(item => item.name);
 /** Tecnologias, como estão no currículo do dono. */
 export const STACK = [
   { group: "Linguagens", items: ["TypeScript", "JavaScript", "PHP", "Go", "SQL", "Python", "Java", "C", "HTML e CSS"] },
-  { group: "Backend e dados", items: ["Node.js", "Laravel", "Livewire", "Fastify", "Express", "tRPC", "Zod", "Drizzle", "MySQL", "PostgreSQL", "SQLite"] },
+  { group: "Backend e dados", items: ["Node.js", "Laravel", "Livewire", "Django", "Fastify", "Express", "tRPC", "Zod", "Drizzle", "MySQL", "PostgreSQL", "SQLite"] },
   { group: "Interface e desktop", items: ["React", "Vue", "Vite", "Chart.js", "Leaflet", "Electron", "PWA"] },
   { group: "Ferramentas", items: ["Git e GitHub", "Docker", "GitHub Actions", "Testes automatizados", "ESLint"] },
 ] as const;

@@ -164,7 +164,9 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
         title: "Como resolve",
         items: [
           { head: "Ordem de serviço de ponta a ponta.", text: "Abertura com o aparelho e o defeito, diagnóstico, orçamento com a aprovação registrada (canal, quem aprovou e versão), conserto e entrega com termo de garantia em PDF, com a logo da loja." },
-          { head: "Balcão no mesmo sistema.", text: "Vendas, estoque por livro de movimentos com foto do item, Pix com QR Code do valor, cartão e dinheiro, e fiado com recebimentos parciais e aviso ao dono quando o pagamento atrasa." },
+          { head: "Entrada do aparelho documentada.", text: "Até quatro fotos já na abertura, comprovante em PDF com a assinatura do cliente na tela e etiqueta opcional com QR Code, que abre a ordem pela câmera." },
+          { head: "O cliente acompanha o conserto.", text: "Um link mostra o andamento da ordem de serviço, sem login e sem expor dados pessoais." },
+          { head: "Balcão no mesmo sistema.", text: "Vendas, estoque por livro de movimentos com foto do item e baixa da peça usada no conserto, Pix com QR Code do valor, cartão e dinheiro, e fiado com recebimentos parciais e aviso ao dono quando o pagamento atrasa." },
           { head: "Uma loja não vê a outra.", text: "O isolamento entre lojas é feito no próprio banco, com Row Level Security, além de permissões por papel e autenticação em dois fatores." },
           { head: "Lojas administradas num só lugar.", text: "O cadastro das lojas, a mensalidade e o suporte ficam no mesmo Painel Master que atende o Comandiva." },
           { head: "Evolução do Reparo360.", text: "Parte das regras da ordem de serviço e do orçamento veio do Reparo360. O Tecnocel refaz o sistema como produto para várias lojas." },
@@ -212,6 +214,42 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
         items: [
           { text: "O caminho completo, da venda ao pós-venda, já funciona numa demonstração com dados fictícios. Ainda não foi publicado e nenhuma empresa usa." },
           { text: "Faltam definir o nome comercial, validar as regras com empresas do setor e preparar a hospedagem." },
+        ],
+      },
+    ],
+  },
+  // Escrito em 2026-12-24 a partir do README, das regras financeiras e do código do repositório Financeiro.
+  financeiro: {
+    facts: [
+      { label: "Tipo", value: "Gestão financeira pessoal" },
+      { label: "Stack", value: "Python, Django, PostgreSQL" },
+      { label: "Onde roda", value: "No próprio computador" },
+      { label: "Dados", value: "Ficam com quem usa" },
+    ],
+    sections: [
+      {
+        id: "problema",
+        title: "Problema",
+        items: [
+          { text: "O saldo da conta engana: parte dele já tem destino em contas a vencer, faturas do cartão e reservas. Sem juntar tudo, é fácil gastar um dinheiro que já estava comprometido." },
+        ],
+      },
+      {
+        id: "solucao",
+        title: "Como resolve",
+        items: [
+          { head: "Livre para gastar.", text: "Desconta do saldo as contas, as faturas, o orçamento essencial e o que está reservado, e mostra cada parte da conta." },
+          { head: "Cartões sem contar em dobro.", text: "Controla compras, parcelas e faturas, e simula a antecipação de parcelas." },
+          { head: "Orçamento e objetivos.", text: "Limite por categoria com aviso escrito quando passa, previsão até o próximo recebimento, reserva de emergência e metas." },
+          { head: "Família e relatórios.", text: "Divide contas e reembolsos, importa extratos com prévia e gera relatórios em PDF, Excel e CSV." },
+          { head: "Privacidade.", text: "O sistema responde só no computador de quem usa, com comprovantes e cópias de segurança criptografados. Não pede senha de banco." },
+        ],
+      },
+      {
+        id: "resultado",
+        title: "Resultado",
+        items: [
+          { text: "O código está público no GitHub, com instalador para Windows e um ambiente de demonstração separado. As telas desta página usam dados fictícios." },
         ],
       },
     ],
