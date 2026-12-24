@@ -103,7 +103,7 @@ export const SITE_PROJECTS_SEED: SeedProject[] = [
     name: "Financeiro",
     tagline: "Finanças pessoais com o valor livre para gastar",
     summary:
-      "Responde a uma pergunta: quanto posso gastar sem comprometer contas, faturas, reservas e objetivos? Reúne receitas, despesas, cartões, orçamento e dinheiro guardado, e mostra como chegou a cada valor. Funciona no próprio computador de quem usa.",
+      "Responde a uma pergunta: quanto posso gastar sem comprometer contas, faturas, reservas e objetivos? Reúne receitas, despesas, cartões, orçamento e dinheiro guardado, e mostra como chegou a cada valor. Funciona no computador de quem usa ou em um servidor próprio.",
     stage: "finalizado",
     featured: false,
     sortOrder: 6,
