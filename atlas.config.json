@@ -1,0 +1,21 @@
+{
+  "titulo": { "pt-BR": "Arquitetura: Site MM System Creator", "en": "Architecture: Site MM System Creator" },
+  "grupos": {
+    "telas": { "nome": { "pt-BR": "Telas", "en": "Screens" }, "cor": "#78b8f0" },
+    "regras": { "nome": { "pt-BR": "Regras de negócio", "en": "Business rules" }, "cor": "#a48ee8" },
+    "servidor": { "nome": { "pt-BR": "Servidor", "en": "Server" }, "cor": "#6fe3b4" },
+    "dados": { "nome": { "pt-BR": "Dados", "en": "Data" }, "cor": "#f2ab4b" },
+    "apoio": { "nome": { "pt-BR": "Ferramentas", "en": "Tools" }, "cor": "#9fb0c4" }
+  },
+  "modulos": [
+    { "nome": { "pt-BR": "Páginas", "en": "Pages" }, "grupo": "telas", "caminhos": ["src/pages", "src"] },
+    { "nome": { "pt-BR": "Componentes", "en": "Components" }, "grupo": "telas", "caminhos": ["src/components"] },
+    { "nome": { "pt-BR": "Administração", "en": "Admin" }, "grupo": "telas", "caminhos": ["src/admin"] },
+    { "nome": { "pt-BR": "Conteúdo", "en": "Content" }, "grupo": "regras", "caminhos": ["src/data"] },
+    { "nome": { "pt-BR": "Biblioteca", "en": "Library" }, "grupo": "regras", "caminhos": ["src/lib"] },
+    { "nome": { "pt-BR": "Compartilhado", "en": "Shared" }, "grupo": "regras", "caminhos": ["src/shared"] },
+    { "nome": { "pt-BR": "Servidor", "en": "Server" }, "grupo": "servidor", "caminhos": ["server"] },
+    { "nome": { "pt-BR": "Migrações", "en": "Migrations" }, "grupo": "dados", "caminhos": ["server/migrations"] },
+    { "nome": { "pt-BR": "Configuração", "en": "Configuration" }, "grupo": "apoio", "caminhos": ["eslint.config.js", "vite.config.ts", "vitest.config.ts"] }
+  ]
+}
