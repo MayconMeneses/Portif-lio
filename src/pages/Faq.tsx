@@ -12,7 +12,7 @@ const ITEMS: Qa[] = [
     q: "Como peço um orçamento ou uma conversa?",
     a: <p>Pelo <Link href="/contato">formulário de contato</Link> ou clicando nos <Link href="/projetos">projetos</Link> e <Link href="/sistemas">sistemas</Link> já disponíveis aqui no site.</p>,
   },
-  { q: "Em que estágio estão os sistemas e eles estão à venda?", a: <p>Comandiva, AgroPulso e Dashboard Universal estão finalizados no ponto de uso. Todos estão à venda.</p> },
+  { q: "Em que estágio estão os sistemas e eles estão à venda?", a: <p>Comandiva, Tecnocel, AgroPulso e Dashboard Universal estão finalizados no ponto de uso. Todos estão à venda.</p> },
   { q: "Como funciona a cobrança?", a: <p>Varia de sistema para sistema. Os valores e as condições são combinados diretamente, depois do contato.</p> },
   { q: "O Comandiva funciona com a internet instável?", a: <p>Sim. O Comandiva funciona mesmo com instabilidade na conexão.</p> },
   { q: "Você atende fora do Ceará?", a: <p>Sim. Atendo em home office, de forma remota.</p> },

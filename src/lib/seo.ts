@@ -30,7 +30,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   },
   "/sistemas": {
     title: "Sistemas | MM System Creator",
-    description: "Comandiva, para restaurantes, e AgroPulso, caderno de campo digital para produtores rurais. Veja o que cada sistema faz.",
+    description: "Comandiva, para restaurantes, Tecnocel, para lojas de celular, e AgroPulso, caderno de campo digital para produtores rurais. Veja o que cada sistema faz.",
   },
   "/contato": {
     title: "Falar comigo | MM System Creator",
@@ -38,7 +38,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   },
   "/contratar": {
     title: "Contratar um sistema | MM System Creator",
-    description: "Veja como contratar o Comandiva ou o AgroPulso: site de venda ou mensagem direta ao criador, Maycon Meneses.",
+    description: "Veja como contratar o Comandiva, o Tecnocel ou o AgroPulso: site de venda ou mensagem direta ao criador, Maycon Meneses.",
   },
   "/faq": {
     title: "Perguntas frequentes | MM System Creator",

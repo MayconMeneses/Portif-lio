@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SALES_SITE_BY_SYSTEM, SALES_SITE_URL } from "../data/company.js";
+import { SALES_SITE_BY_SYSTEM, SALES_SITE_URL, TECNOCEL_SALES_SITE_URL } from "../data/company.js";
 import { contactRouteFor, hireMessage, prefillMessage, SALES_CTA_LABEL, salesCtaFor } from "./contratar.js";
 
 const SYSTEMS = [
@@ -41,6 +41,11 @@ describe("site de venda", () => {
     expect(SALES_SITE_URL).toMatch(/^https:\/\//);
     expect(SALES_SITE_URL).toContain("direto=1");
   });
+
+  it("o Tecnocel tem o próprio site de venda, diferente do Comandiva", () => {
+    expect(SALES_SITE_BY_SYSTEM["tecnocel"]).toBe("https://mmsystem.tech/tecnocelComercial");
+    expect(TECNOCEL_SALES_SITE_URL).not.toBe(SALES_SITE_URL);
+  });
 });
 
 describe("salesCtaFor (botão Conhecer mais ou contratar)", () => {
@@ -51,6 +56,10 @@ describe("salesCtaFor (botão Conhecer mais ou contratar)", () => {
     expect(cta?.label).toBe(SALES_CTA_LABEL);
     expect(cta?.href).toBe(SALES_SITE_URL);
     expect(cta?.label).not.toMatch(/[—–]/);
+  });
+
+  it("no Tecnocel, o mesmo botão aponta para o site de venda do Tecnocel", () => {
+    expect(salesCtaFor("tecnocel")).toEqual({ label: SALES_CTA_LABEL, href: TECNOCEL_SALES_SITE_URL });
   });
 
   it("no AgroPulso, não existe botão de site de venda (sem inventar link)", () => {

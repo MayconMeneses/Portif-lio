@@ -25,9 +25,13 @@ export const SOCIAL_LINKS = [
  */
 export const SALES_SITE_URL = "https://mmsystem.tech/comercial?direto=1";
 
-/** Site de venda por slug de sistema. Hoje só o Comandiva tem: sistema sem entrada nesta lista mostra só a opção de contato. */
+/** Site de venda do Tecnocel, servido pela mesma VPS. */
+export const TECNOCEL_SALES_SITE_URL = "https://mmsystem.tech/tecnocelComercial";
+
+/** Site de venda por slug de sistema. Hoje o Comandiva e o Tecnocel têm: sistema sem entrada nesta lista mostra só a opção de contato. */
 export const SALES_SITE_BY_SYSTEM: Record<string, string> = {
   comandiva: SALES_SITE_URL,
+  tecnocel: TECNOCEL_SALES_SITE_URL,
 };
 
 /**
