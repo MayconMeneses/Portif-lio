@@ -98,7 +98,7 @@ describe("o tema chega ao site público (e só a ele)", () => {
   it("páginas públicas, inclusive a 404, levam o <style id=site-theme> só com as cores salvas; o painel NUNCA recebe tema", async () => {
     for (const p of ["/marca", "/marca/sistemas", "/marca/contato", "/marca/nao-existe"]) {
       const { html } = await get(p);
-      expect(html, p).toContain('<style id="site-theme">:root{--accent:#ff9f43;--accent-strong:#b45309;--grad-mid:#0f1d40;--grad-deep:#163468;--grad-end:#0c1530}</style>');
+      expect(html, p).toContain('<style id="site-theme">:root{--accent:#ff9f43;--accent-strong:#b45309;--grad-mid:#1d1b1c;--grad-deep:#191819;--grad-end:#141314}</style>');
       expect(html.indexOf("site-theme"), p).toBeLessThan(html.indexOf("</head>"));
     }
     expect((await get("/marca/nao-existe")).status).toBe(404);

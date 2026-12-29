@@ -20,13 +20,13 @@ export const THEME_KEYS = ["accent", "accentStrong", "gradientMid", "gradientDee
 export const DEFAULT_THEME: Theme = {
   accent: "#5aaeff",
   accentStrong: "#0a63d8",
-  gradientMid: "#0f1d40",
-  gradientDeep: "#163468",
-  gradientEnd: "#0c1530",
+  gradientMid: "#1d1b1c",
+  gradientDeep: "#191819",
+  gradientEnd: "#141314",
 };
 
 /** Cores fixas da página (não editáveis). */
-export const FIXED = { top: "#211f20", ink: "#f4f1ee", inkSoft: "#b9b3af", white: "#ffffff", card: { hex: "#0b1226", alpha: 0.62 } } as const;
+export const FIXED = { top: "#211f20", ink: "#f4f1ee", inkSoft: "#b9b3af", white: "#ffffff", card: { hex: "#2b292a", alpha: 0.8 } } as const;
 
 export const THEME_LABELS: Record<keyof Theme, string> = {
   accent: "Cor de destaque (links e textos pequenos)",

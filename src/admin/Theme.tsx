@@ -55,7 +55,7 @@ function Preview({ theme }: { theme: Theme }) {
         <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: theme.accent }}>Sistemas e projetos</p>
         <p className="font-display text-2xl font-semibold" style={{ color: FIXED.ink }}>Software feito para o seu negócio</p>
         <p className="max-w-md text-sm" style={{ color: FIXED.inkSoft }}>Texto secundário sobre o degradê escolhido, para você ver se continua fácil de ler.</p>
-        <div className="rounded-m border p-4 text-sm" style={{ background: "rgba(11,18,38,.62)", borderColor: "rgba(255,255,255,.14)" }}>
+        <div className="rounded-m border p-4 text-sm" style={{ background: "rgba(43,41,42,.8)", borderColor: "rgba(255,255,255,.14)" }}>
           <span style={{ color: FIXED.ink }}>Cartão de projeto. </span>
           <span className="underline" style={{ color: theme.accent }}>Ver detalhes</span>
         </div>

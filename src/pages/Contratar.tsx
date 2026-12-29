@@ -7,13 +7,14 @@ import { contactRouteFor, salesCtaFor } from "../shared/contratar";
 function SystemCard({ slug, name, tagline, stage }: { slug: string; name: string; tagline: string; stage: "no_ar" | "finalizado" | "em_desenvolvimento" | "experimental" }) {
   const salesCta = salesCtaFor(slug);
   return (
-    <li className="rounded-m border border-line p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="h3">{name}</h2>
+    // Uma linha por sistema: texto à esquerda, ações à direita. No celular, os botões descem e ocupam a largura do cartão.
+    <li className="flex flex-col gap-5 rounded-m border border-line bg-bg-raised p-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-2">
         <StageBadge stage={stage} />
+        <h2 className="h3">{name}</h2>
+        <p className="text-ink-soft">{tagline}</p>
       </div>
-      <p className="mt-1 text-ink-soft">{tagline}</p>
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
         {salesCta && (
           <a className="btn btn-primary" href={salesCta.href} target="_blank" rel="noopener noreferrer">
             {salesCta.label}<span className="sr-only"> (abre em nova aba)</span>
@@ -31,7 +32,7 @@ function SystemCard({ slug, name, tagline, stage }: { slug: string; name: string
 export default function Contratar() {
   usePageMeta("/contratar", PAGE_META["/contratar"]);
   return (
-    <section aria-labelledby="titulo" className="max-w-2xl">
+    <section aria-labelledby="titulo">
       <h1 id="titulo" className="h1">Contratar um sistema</h1>
       <p className="lead mt-4">Escolha um sistema e veja as formas de contratar: pelo site de venda, quando existe, ou mandando uma mensagem direta para mim.</p>
       <WithProjects>

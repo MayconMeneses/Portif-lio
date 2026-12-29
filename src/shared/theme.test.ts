@@ -73,7 +73,7 @@ describe("só #rrggbb entra (nada de injeção de CSS)", () => {
   });
   it("o CSS gerado só contém as cores validadas e lança se alguma não for #rrggbb", () => {
     const css = buildThemeCss({ ...DEFAULT_THEME, accent: "#ff8a00" });
-    expect(css).toBe(":root{--accent:#ff8a00;--accent-strong:#0a63d8;--grad-mid:#0f1d40;--grad-deep:#163468;--grad-end:#0c1530}");
+    expect(css).toBe(":root{--accent:#ff8a00;--accent-strong:#0a63d8;--grad-mid:#1d1b1c;--grad-deep:#191819;--grad-end:#141314}");
     expect(() => buildThemeCss({ ...DEFAULT_THEME, accent: "#fff;}body{display:none" })).toThrow();
   });
   it("injectThemeStyle põe o <style> antes de </head> e não toca num HTML sem </head>", () => {

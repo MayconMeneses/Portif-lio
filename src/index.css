@@ -14,14 +14,14 @@
  */
 :root {
   --bg: #211f20;
-  /* Cores tiradas da foto do dono: azul-marinho (#0a132a) e azul da parede (#163468). Sem laranja no fim (pedido do dono).
-     O topo fica no cinza do logo (#211f20) para o logotipo não ganhar caixa. */
+  /* A página inteira fica no grafite do logo, só escurecendo um pouco até o fim. O azul fica para botões, links e foco:
+     fundo azul destoava do cabeçalho (pedido do dono). O topo é #211f20 para o logotipo não ganhar caixa. */
   /* Cores do degradê: editáveis no painel (o topo #211f20 é fixo: é o fundo do PNG do logo). O servidor injeta os valores salvos. */
-  --grad-mid: #0f1d40;
-  --grad-deep: #163468;
-  --grad-end: #0c1530;
+  --grad-mid: #1d1b1c;
+  --grad-deep: #191819;
+  --grad-end: #141314;
   --page-gradient: linear-gradient(180deg, #211f20 0%, #211f20 11%, var(--grad-mid) 36%, var(--grad-deep) 70%, var(--grad-end) 100%);
-  --bg-raised: rgba(11, 18, 38, .62);
+  --bg-raised: rgba(43, 41, 42, .8);
   --line: rgba(255, 255, 255, 0.14);
   --line-strong: rgba(255, 255, 255, 0.28);
   --ink: #f4f1ee;
