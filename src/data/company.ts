@@ -9,6 +9,9 @@ export const COMPANY: { brand: string; name: string; place: string; document: { 
   document: null,
 };
 
+/** "pessoa física" enquanto não houver documento de empresa; depois, "CNPJ 00...". Usado na Privacidade e nos Termos. */
+export const companyKind = () => (COMPANY.document ? `${COMPANY.document.label} ${COMPANY.document.value}` : "pessoa física");
+
 export const companyFooter = () =>
   [COMPANY.name, COMPANY.document ? `${COMPANY.document.label} ${COMPANY.document.value}` : null, COMPANY.place].filter(Boolean).join(" · ");
 

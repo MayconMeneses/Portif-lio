@@ -1,3 +1,4 @@
+import { summarizeLeads } from "./resumo.js";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildCopyReminder, buildExpiryNotice, buildRequestReminder, noticeBeforePurge, runReminders } from "./reminders.js";
 import { LEAD_RETENTION_MS } from "./repo.js";
@@ -81,6 +82,27 @@ describe("cópia no Telegram: lembrete 7 dias antes dos 12 meses", () => {
   it("contato que já passou dos 12 meses não entra no lembrete (sai no expurgo)", async () => {
     lead(T0);
     expect(t.repo.dueCopyReminders(copyDeadline(T0) + 1)).toHaveLength(0);
+  });
+});
+
+describe("contato sem autorização para o Telegram", () => {
+  it("não gera lembrete nem aviso de apagar cópia (ela não existe); o autorizado e o antigo continuam gerando", async () => {
+    const make = (n: string, telegramConsent?: boolean) => {
+      const made = t.repo.createLead({ ...PERSON, email: `${n}@exemplo.test`, telegramConsent }, T0);
+      if (!made.created) throw new Error("contato não criado");
+      return made.lead.id;
+    };
+    const refused = make("recusou", false), accepted = make("aceitou", true), legacy = make("antigo");
+    expect(t.repo.getLead(legacy)!.telegramConsent).toBeNull();
+    const due = t.repo.dueCopyReminders(copyDeadline(T0) - DAY_MS).map(l => l.id);
+    expect(due).toEqual(expect.arrayContaining([accepted, legacy]));
+    expect(due).not.toContain(refused);
+    const pending = t.repo.expiringLeads(copyDeadline(T0) + 1).filter(l => !l.copyDeleted).map(l => l.id);
+    expect(pending).toEqual(expect.arrayContaining([accepted, legacy]));
+    expect(pending).not.toContain(refused);
+    const kinds = summarizeLeads(t.repo.listLeadsForSummary(), copyDeadline(T0) - DAY_MS).deadlines.map(d => d.leadId);
+    expect(kinds).toContain(accepted);
+    expect(kinds).not.toContain(refused);
   });
 });
 

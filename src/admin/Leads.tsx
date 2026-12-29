@@ -126,7 +126,9 @@ export default function Leads() {
               <div className="mt-4 grid gap-4 border-t border-line pt-4 text-sm sm:grid-cols-2">
                 <div>
                   <p className="font-semibold">Cópia no Telegram</p>
-                  {lead.telegramCopyDeletedAt ? (
+                  {lead.telegramConsent === false ? (
+                    <p className="mt-1 text-ink-soft">Não autorizada pela pessoa: o Telegram recebeu só o aviso, sem dados. Nada a apagar.</p>
+                  ) : lead.telegramCopyDeletedAt ? (
                     <p className="mt-1 text-ink-soft">Apagada em {formatDayBR(lead.telegramCopyDeletedAt)}.</p>
                   ) : (
                     <>
@@ -171,7 +173,7 @@ export default function Leads() {
       <ConfirmDialog
         open={toDelete !== null}
         title="Excluir este contato?"
-        description={toDelete ? `O contato de ${toDelete.name} será apagado do banco do site para sempre (use para pedidos de exclusão). Não dá para desfazer. Apague também a cópia que foi para o seu Telegram: ela não é removida daqui.` : ""}
+        description={toDelete ? `O contato de ${toDelete.name} será apagado do banco do site para sempre (use para pedidos de exclusão). Não dá para desfazer.${toDelete.telegramConsent === false ? "" : " Apague também a cópia que foi para o seu Telegram: ela não é removida daqui."}` : ""}
         confirmLabel="Excluir"
         pending={deleting}
         onConfirm={() => void confirmDelete()}

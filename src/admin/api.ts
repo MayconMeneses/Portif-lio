@@ -27,6 +27,8 @@ export type Lead = {
   id: number; name: string; email: string; whatsapp: string | null; message: string; status: LeadStatus; createdAt: number;
   /** Compromissos da Política: quando a cópia no Telegram foi marcada como apagada e quando o contato foi marcado como pedido de dados (ms, ou null). */
   telegramCopyDeletedAt: number | null; dataRequestAt: number | null;
+  /** Autorizou a cópia no Telegram? null = contato anterior à caixa de autorização. */
+  telegramConsent: boolean | null;
 };
 export type LeadStatus = "new" | "in_progress" | "answered" | "archived";
 /** Resumo inicial do painel (GET /resumo): contatos novos, prazos da semana e visitas dos últimos 7 dias. */

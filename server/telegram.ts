@@ -9,7 +9,7 @@ export function escapeHtml(value: string): string {
 }
 
 /**
- * Aviso de novo contato pelo formulário. Conteúdo completo, por decisão do dono (2026-11-05).
+ * Aviso de novo contato com o conteúdo completo. SÓ para quem marcou a autorização no formulário (2026-12-29).
  * Todo campo é escapado: um "<a href>" digitado pelo visitante não pode virar link clicável no Telegram.
  */
 export function buildNewLeadMessage(params: { id: number; name: string; email: string; whatsapp?: string | null; message: string }): string {
@@ -25,6 +25,11 @@ export function buildNewLeadMessage(params: { id: number; name: string; email: s
   ]
     .filter((line): line is string => line !== null)
     .join("\n");
+}
+
+/** Aviso de quem NÃO autorizou a cópia: nenhum dado pessoal sai do servidor, só o número do contato e o endereço do painel. */
+export function buildNewLeadNotice(params: { id: number; panelUrl: string }): string {
+  return ["📩 <b>Novo contato pelo site</b>", `Contato #${params.id}. A pessoa não autorizou a cópia no Telegram.`, `Leia no painel: ${params.panelUrl}`].join("\n");
 }
 
 /** Envio ao Telegram do dono. Em branco = desligado (só registra). Nunca lança: falha de aviso não derruba nada. */

@@ -28,6 +28,8 @@ export default function Contact() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [problem, setProblem] = useState("");
+  // Começa sempre desmarcada: autorização só vale se a pessoa agir.
+  const [telegramConsent, setTelegramConsent] = useState(false);
 
   // Chegada pela página /contratar: ?sistema=<slug> preenche a mensagem inicial (o usuário pode editar).
   const systemSlug = new URLSearchParams(useSearch()).get("sistema");
@@ -57,10 +59,11 @@ export default function Contact() {
       return;
     }
     setStatus("sending");
-    const result = await submitContact(values);
+    const result = await submitContact(values, telegramConsent);
     if (result.ok) {
       setStatus("sent");
       setValues(EMPTY);
+      setTelegramConsent(false);
       return;
     }
     setStatus("error");
@@ -114,8 +117,16 @@ export default function Contact() {
           <label>Não preencha este campo<input name="website" tabIndex={-1} autoComplete="off" value={values.website} onChange={set("website")} /></label>
         </div>
 
+        <div className="rounded-m border border-line-strong p-4 text-sm">
+          <label htmlFor={`${base}-telegram`} className="flex cursor-pointer items-start gap-3">
+            <input id={`${base}-telegram`} type="checkbox" className="mt-0.5 size-6 shrink-0 accent-accent-strong" checked={telegramConsent} onChange={event => setTelegramConsent(event.target.checked)} aria-describedby={`${base}-telegram-hint`} />
+            <span><strong>Opcional:</strong> autorizo o envio de uma cópia deste contato (nome, e-mail, WhatsApp e mensagem) ao Telegram de Maycon Meneses. O Telegram é uma empresa estrangeira e pode guardar esses dados fora do Brasil.</span>
+          </label>
+          <p id={`${base}-telegram-hint`} className="mt-2 pl-9 text-ink-soft">Sem marcar, sua mensagem chega do mesmo jeito, pelo painel do site. Você pode retirar a autorização quando quiser.</p>
+        </div>
+
         <p className="text-sm text-ink-soft">
-          Ao enviar, você concorda com o uso dos dados descrito na <Link href="/privacidade" className="underline underline-offset-4">Política de Privacidade</Link>.
+          Uso estes dados para responder a você. Veja a <Link href="/privacidade" className="underline underline-offset-4">Política de Privacidade</Link>. Não envie senhas, documentos nem dados sensíveis. Formulário para maiores de 18 anos.
         </p>
         <div>
           <button type="submit" className="btn btn-primary" disabled={sending} aria-busy={sending}>

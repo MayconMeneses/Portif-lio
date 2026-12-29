@@ -37,17 +37,34 @@ describe("GET /marca/api/projects", () => {
 describe("POST /marca/api/contact", () => {
   beforeEach(() => { t.sent.length = 0; t.clock.t += 31 * 60 * 1000; });
 
-  it("caminho feliz: grava (e-mail em minúsculas) e avisa no Telegram com o texto escapado", async () => {
-    const res = await post("/contact", { ...valid, whatsapp: "(88) 99999-0000", message: 'Oi <b>teste</b> & <a href="http://mal.example">clique</a>, preciso de ajuda.' });
+  it("com autorização: grava (e-mail em minúsculas) e manda a cópia ao Telegram com o texto escapado", async () => {
+    const res = await post("/contact", { ...valid, telegramConsent: true, whatsapp: "(88) 99999-0000", message: 'Oi <b>teste</b> & <a href="http://mal.example">clique</a>, preciso de ajuda.' });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     const [lead] = t.repo.listLeads({ limit: 1 });
-    expect(lead).toMatchObject({ name: "Ana Souza", email: "ana@exemplo.com", whatsapp: "(88) 99999-0000", status: "new" });
+    expect(lead).toMatchObject({ name: "Ana Souza", email: "ana@exemplo.com", whatsapp: "(88) 99999-0000", status: "new", telegramConsent: true });
     await new Promise(resolve => setTimeout(resolve, 20));
     expect(t.sent).toHaveLength(1);
     expect(t.sent[0]).not.toMatch(/<a |<b>teste/);
     expect(t.sent[0]).toContain("&lt;b&gt;teste&lt;/b&gt;");
     expect(t.sent[0]).toContain("Contato #");
+  });
+
+  it.each([["desmarcada", { telegramConsent: false }], ["ausente", {}]])("autorização %s: grava o contato, mas nenhum dado pessoal vai ao Telegram", async (caso, extra) => {
+    const res = await post("/contact", { ...valid, email: `${caso}@privado.com`, whatsapp: "(88) 97777-1234", message: `Mensagem reservada ${caso}, sem cópia fora do Brasil.`, ...extra });
+    expect(res.status).toBe(200);
+    const [lead] = t.repo.listLeads({ limit: 1 });
+    expect(lead).toMatchObject({ email: `${caso}@privado.com`, telegramConsent: false });
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(t.sent).toHaveLength(1);
+    expect(t.sent[0]).toContain(`Contato #${lead!.id}`);
+    expect(t.sent[0]).toContain("/admin/contatos");
+    for (const secret of ["Ana", "Souza", "privado.com", "97777", "reservada"]) expect(t.sent[0]).not.toContain(secret);
+  });
+
+  it("autorização com valor que não é sim/não é recusada", async () => {
+    expect((await post("/contact", { ...valid, message: "Tentativa com valor estranho.", telegramConsent: "sim" })).status).toBe(400);
+    expect(t.sent).toHaveLength(0);
   });
 
   it("campo-isca preenchido: responde sucesso, não grava e não avisa", async () => {

@@ -27,7 +27,8 @@ export function validateContact(input: ContactInput): FieldErrors {
   return errors;
 }
 
-export async function submitContact(input: ContactInput): Promise<ContactResult> {
+/** `telegramConsent`: a pessoa marcou a caixa? Sem marcar, o contato é gravado do mesmo jeito e nenhum dado vai ao Telegram. */
+export async function submitContact(input: ContactInput, telegramConsent: boolean): Promise<ContactResult> {
   const fields = validateContact(input);
   if (Object.keys(fields).length > 0) return { ok: false, reason: "validation", fields };
   try {
@@ -40,6 +41,7 @@ export async function submitContact(input: ContactInput): Promise<ContactResult>
         whatsapp: input.whatsapp.trim(),
         message: input.message.trim(),
         website: input.website,
+        telegramConsent,
       }),
     });
     if (res.ok) return { ok: true };

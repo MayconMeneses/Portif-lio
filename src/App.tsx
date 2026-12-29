@@ -5,7 +5,8 @@ import Contratar from "./pages/Contratar";
 import Detail from "./pages/Detail";
 import Faq from "./pages/Faq";
 import Home from "./pages/Home";
-import { Privacy, Terms } from "./pages/Legal";
+import { Privacy } from "./pages/legal/Privacy";
+import { Terms } from "./pages/legal/Terms";
 import Listing from "./pages/Listing";
 import NotFound from "./pages/NotFound";
 

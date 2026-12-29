@@ -20,6 +20,8 @@ export type SummaryLead = {
   createdAt: number;
   telegramCopyDeletedAt: number | null;
   dataRequestAt: number | null;
+  /** false = não autorizou: não existe cópia no Telegram para apagar. */
+  telegramConsent?: boolean | null;
 };
 
 export type PageviewStats = {
@@ -49,7 +51,7 @@ export function summarizeLeads(leads: SummaryLead[], now: number): Pick<Resumo, 
   const horizon = now + DEADLINE_WINDOW_DAYS * DAY_MS;
   const deadlines: ResumoDeadline[] = [];
   for (const lead of leads) {
-    if (lead.telegramCopyDeletedAt === null) {
+    if (lead.telegramConsent !== false && lead.telegramCopyDeletedAt === null) {
       const deadline = copyDeadline(lead.createdAt);
       if (deadline <= horizon) deadlines.push({ kind: "copy", leadId: lead.id, name: lead.name, deadline, overdue: deadline < now });
     }

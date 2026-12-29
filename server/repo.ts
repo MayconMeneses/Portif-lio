@@ -8,7 +8,7 @@ export type ProjectStatus = "draft" | "published";
 export type LeadStatus = "new" | "in_progress" | "answered" | "archived";
 export const LEAD_STATUSES: readonly LeadStatus[] = ["new", "in_progress", "answered", "archived"];
 /** Só o que o Resumo do painel precisa: nome, status e as datas dos compromissos (nunca e-mail, WhatsApp ou mensagem). */
-export type LeadSummary = { id: number; name: string; status: LeadStatus; createdAt: number; telegramCopyDeletedAt: number | null; dataRequestAt: number | null };
+export type LeadSummary = { id: number; name: string; status: LeadStatus; createdAt: number; telegramCopyDeletedAt: number | null; dataRequestAt: number | null; telegramConsent: boolean | null };
 
 /** Prazo de retenção dos contatos: 12 meses (decisão do dono, 2026-11-05). */
 export const LEAD_RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
@@ -212,18 +212,22 @@ export function createRepo(db: Db, now: () => number = Date.now) {
     id: number; name: string; email: string; whatsapp: string | null; message: string; status: LeadStatus; createdAt: number; updatedAt: number;
     /** Datas (ms) dos compromissos da Política: cópia no Telegram apagada, pedido de dados marcado e os lembretes já enviados. */
     telegramCopyDeletedAt: number | null; dataRequestAt: number | null; reminderCopySentAt: number | null; reminderRequestSentAt: number | null;
+    /** Autorizou a cópia completa no Telegram? null = contato anterior à caixa (a cópia foi enviada). */
+    telegramConsent: boolean | null;
   };
   const optNumber = (value: unknown): number | null => (value === null || value === undefined ? null : Number(value));
+  const optBool = (value: unknown): boolean | null => (value === null || value === undefined ? null : Number(value) === 1);
   const toLead = (row: Row): Lead => ({
+    telegramConsent: optBool(row.telegram_consent),
     id: row.id as number, name: row.name as string, email: row.email as string, whatsapp: (row.whatsapp as string | null) ?? null, message: row.message as string, status: row.status as LeadStatus, createdAt: row.created_at as number, updatedAt: row.updated_at as number,
     telegramCopyDeletedAt: optNumber(row.telegram_copy_deleted_at), dataRequestAt: optNumber(row.data_request_at), reminderCopySentAt: optNumber(row.reminder_copy_sent_at), reminderRequestSentAt: optNumber(row.reminder_request_sent_at),
   });
 
   /** Grava um contato. `created: false` quando é reenvio idêntico recente (nada é gravado). */
-  const createLead = (input: { name: string; email: string; whatsapp?: string | null; message: string }, at = now()): { created: true; lead: Lead } | { created: false } => {
+  const createLead = (input: { name: string; email: string; whatsapp?: string | null; message: string; telegramConsent?: boolean }, at = now()): { created: true; lead: Lead } | { created: false } => {
     const duplicate = db.prepare("SELECT id FROM site_leads WHERE email = ? AND message = ? AND created_at >= ?").get(input.email, input.message, at - LEAD_DUPLICATE_WINDOW_MS);
     if (duplicate) return { created: false };
-    const result = db.prepare("INSERT INTO site_leads (name, email, whatsapp, message, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'new', ?, ?)").run(input.name, input.email, input.whatsapp ?? null, input.message, at, at);
+    const result = db.prepare("INSERT INTO site_leads (name, email, whatsapp, message, telegram_consent, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'new', ?, ?)").run(input.name, input.email, input.whatsapp ?? null, input.message, input.telegramConsent === undefined ? null : Number(input.telegramConsent), at, at);
     return { created: true, lead: getLead(Number(result.lastInsertRowid))! };
   };
   const getLead = (id: number): Lead | null => {
@@ -245,8 +249,8 @@ export function createRepo(db: Db, now: () => number = Date.now) {
   };
   /** Resumo do painel: contatos inteiros só nas colunas que a tela mostra (o conteúdo pessoal fica de fora da consulta). */
   const listLeadsForSummary = (): LeadSummary[] =>
-    (db.prepare("SELECT id, name, status, created_at, telegram_copy_deleted_at, data_request_at FROM site_leads ORDER BY id DESC").all() as Row[])
-      .map(row => ({ id: row.id as number, name: row.name as string, status: row.status as LeadStatus, createdAt: row.created_at as number, telegramCopyDeletedAt: optNumber(row.telegram_copy_deleted_at), dataRequestAt: optNumber(row.data_request_at) }));
+    (db.prepare("SELECT id, name, status, created_at, telegram_copy_deleted_at, data_request_at, telegram_consent FROM site_leads ORDER BY id DESC").all() as Row[])
+      .map(row => ({ id: row.id as number, name: row.name as string, status: row.status as LeadStatus, createdAt: row.created_at as number, telegramCopyDeletedAt: optNumber(row.telegram_copy_deleted_at), dataRequestAt: optNumber(row.data_request_at), telegramConsent: optBool(row.telegram_consent) }));
   const setLeadStatus = (id: number, status: LeadStatus) => void db.prepare("UPDATE site_leads SET status = ?, updated_at = ? WHERE id = ?").run(status, now(), id);
   const deleteLead = (id: number) => void db.prepare("DELETE FROM site_leads WHERE id = ?").run(id);
   /** Apaga os contatos com mais de 12 meses. Devolve quantos (nunca o conteúdo). */
@@ -267,7 +271,7 @@ export function createRepo(db: Db, now: () => number = Date.now) {
    */
   const dueCopyReminders = (at = now()): Lead[] =>
     (db.prepare(
-      "SELECT * FROM site_leads WHERE telegram_copy_deleted_at IS NULL AND reminder_copy_sent_at IS NULL AND created_at + ? <= ? AND created_at + ? > ? ORDER BY id",
+      "SELECT * FROM site_leads WHERE telegram_consent IS NOT 0 AND telegram_copy_deleted_at IS NULL AND reminder_copy_sent_at IS NULL AND created_at + ? <= ? AND created_at + ? > ? ORDER BY id",
     ).all(LEAD_RETENTION_MS - REMINDER_BEFORE_DAYS * DAY_MS, at, LEAD_RETENTION_MS, at) as Row[]).map(toLead);
   /**
    * Pedidos de dados marcados que chegaram ao dia 8 (uma semana antes dos 15 dias), ainda sem lembrete enviado e sem
@@ -284,8 +288,8 @@ export function createRepo(db: Db, now: () => number = Date.now) {
   };
   /** Contatos que o expurgo vai apagar agora, e se a cópia no Telegram já foi marcada como apagada (para o aviso do dia). */
   const expiringLeads = (at = now()): Array<{ id: number; createdAt: number; copyDeleted: boolean }> =>
-    (db.prepare("SELECT id, created_at, telegram_copy_deleted_at FROM site_leads WHERE created_at < ? ORDER BY id").all(at - LEAD_RETENTION_MS) as Row[])
-      .map(row => ({ id: row.id as number, createdAt: row.created_at as number, copyDeleted: row.telegram_copy_deleted_at !== null && row.telegram_copy_deleted_at !== undefined }));
+    (db.prepare("SELECT id, created_at, telegram_copy_deleted_at, telegram_consent FROM site_leads WHERE created_at < ? ORDER BY id").all(at - LEAD_RETENTION_MS) as Row[])
+      .map(row => ({ id: row.id as number, createdAt: row.created_at as number, copyDeleted: optBool(row.telegram_consent) === false || optNumber(row.telegram_copy_deleted_at) !== null }));
 
   /* ===== Visualizações (agregado, sem dado pessoal) ===== */
   /** Dia no fuso de Fortaleza (UTC-3, sem horário de verão): "AAAA-MM-DD". Mesma função do módulo de prazos. */

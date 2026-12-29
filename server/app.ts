@@ -11,7 +11,7 @@ import { createRepo, DuplicateSlugError, LEAD_STATUSES } from "./repo.js";
 import { buildResumo } from "./resumo.js";
 import { buildRobots, buildSitemap, injectMarcaMeta, injectSocialImage, normalizeMarcaPath, resolveMarcaPage, setRobotsMeta, stripCanonical } from "./seo.js";
 import { isSafeSiteUrl, SITE_URL_MESSAGE } from "./siteUrl.js";
-import { buildNewLeadMessage, type Notifier } from "./telegram.js";
+import { buildNewLeadNotice, buildNewLeadMessage, type Notifier } from "./telegram.js";
 import { checkTheme, DEFAULT_THEME, failedChecks, injectThemeStyle, isDefaultTheme, parseTheme } from "../src/shared/theme.js";
 
 /**
@@ -52,6 +52,8 @@ export const contactInput = z.object({
   message: z.string().trim().min(10).max(2000),
   // Campo-isca (honeypot): pessoa nunca preenche, robô costuma preencher.
   website: z.string().max(200).optional(),
+  // Autorização para a cópia completa ir ao Telegram. Ausente vale como NÃO autorizado.
+  telegramConsent: z.boolean().optional().default(false),
 });
 
 const CONTACT_LIMIT = { windowMs: 30 * 60 * 1000, maxAttempts: 5 };
@@ -177,9 +179,12 @@ export function createApp(deps: Deps): { app: Express; repo: ReturnType<typeof c
     if (!limit.allowed) {
       return void res.status(429).json({ error: `Muitos envios em pouco tempo. Tente de novo em ${Math.ceil((limit.retryAfterSeconds ?? 60) / 60)} minuto(s).` });
     }
-    const result = repo.createLead({ name: input.name, email: input.email, whatsapp: input.whatsapp, message: input.message });
+    const result = repo.createLead({ name: input.name, email: input.email, whatsapp: input.whatsapp, message: input.message, telegramConsent: input.telegramConsent });
     // Grava primeiro, avisa depois: falha do Telegram nunca perde nem desfaz o contato.
-    if (result.created) void notify(buildNewLeadMessage(result.lead)).catch(() => undefined);
+    if (result.created) {
+      const text = input.telegramConsent ? buildNewLeadMessage(result.lead) : buildNewLeadNotice({ id: result.lead.id, panelUrl: `${config.origin}${config.base}/admin/contatos` });
+      void notify(text).catch(() => undefined);
+    }
     res.json({ ok: true });
   }));
 
